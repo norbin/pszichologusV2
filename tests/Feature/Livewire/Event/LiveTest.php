@@ -1,0 +1,34 @@
+<?php
+
+namespace Tests\Feature\Livewire\Event;
+
+use App\Livewire\Event\Live;
+use App\Models\Event;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+class LiveTest extends TestCase
+{
+    use RefreshDatabase;
+
+    #[Test]
+    public function renders_successfully()
+    {
+        Livewire::test(Live::class)
+            ->assertStatus(200);
+    }
+
+    #[Test]
+    public function can_not_see_events_in_the_past()
+    {
+        $event1 = Event::factory()->create(['date' => now()->addDay(-10)]);
+        $event2 = Event::factory()->create(['date' => now()->addDay(1)]);
+
+        Livewire::test(Live::class)
+            ->assertSee($event2->title)
+            ->assertDontSee($event1->title)
+            ->assertHasNoErrors();
+    }
+}

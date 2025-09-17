@@ -1,0 +1,12 @@
+# Ignore all files
+*
+
+# Do not ignore directories (needed for nested exceptions)
+!*/
+
+# Do not ignore this .gitignore file
+!.gitignore
+
+# Exclude specific files from being ignored
+!szilvia.png
+!favicon.ico

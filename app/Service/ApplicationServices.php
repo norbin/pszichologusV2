@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Service;
+
+use App\Models\Article;
+use App\Models\Event;
+use App\Models\Page;
+use Illuminate\Support\Facades\Storage;
+use Spatie\Sitemap\Sitemap;
+use Spatie\Sitemap\Tags\Url;
+
+class ApplicationServices
+{
+    public function generateSitemap()
+    {
+        $filePath = 'sitemap.xml';
+
+        return Sitemap::create()
+            ->add(Page::all())
+            ->add(Article::all())
+            ->add(Event::all())
+            ->add(Url::create('contact'))
+            ->add(Url::create('reviews'))
+            ->writeToFile(Storage::disk('public')->path($filePath));
+    }
+}
