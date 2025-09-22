@@ -47,16 +47,16 @@
     <h3 class="text-3xl font-bold tracking-tight dark:text-white sm:text-4xl">Rendelés</h3>
     <ul class="p-2">
         <li>Kedd 10:00 - 20:00</li>
+        <li>Szerda 10:00 - 14:00</li>
         <li>Csütörtök 10:00 - 20:00</li>
-        <li>Péntek 10:00 - 14:00</li>
     </ul>
     <div class="my-16 border-t border-gray-300 dark:border-gray-700"></div>
     <h3 class="text-3xl font-bold tracking-tight dark:text-white sm:text-4xl">Árak</h3>
     <ul>
-        <li>Egyéni tanácsadás: 20 000 Ft/50 perc</li>
+        <li>Egyéni tanácsadás: 21 000 Ft/50 perc</li>
         <li>Egyéni családállítás: 25 000 Ft/1,5 óra</li>
         <li>Családállítás: 20 000 Ft</li>
-        <li>Segítői részvétel: 5000 Ft</li>
+        <li>Segítői részvétel: 8000 Ft</li>
         <li>Online tanácsadás is elérhető</li>
     </ul>
     <div class="my-6 border-t border-gray-300 dark:border-gray-700"></div>
