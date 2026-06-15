@@ -64,7 +64,7 @@ class CreateTest extends TestCase
         $role = Role::factory()->user()->create();
         $user = User::factory()->create(['role_id' => $role->id]);
         $this->actingAs($user);
-        $image = UploadedFile::fake()->image(storage_path('app/public/reviews-images'), 640, 480);
+        $image = UploadedFile::fake()->image('review.jpg', 640, 480);
 
         Livewire::test(Create::class)
             ->set('form.image', $image)

@@ -28,46 +28,44 @@ class DatabaseSeeder extends Seeder
         Role::factory()->editor()->create();
         $userRole = Role::factory()->user()->create();
 
-        $adminUser = User::factory()->create([
+        User::factory()->create([
             'name' => 'Gati Norbert',
-            'email' => 'gatinorbert@gmail.com',
-            'password' => bcrypt('1Nagyhajo1'),
+            'email' => 'test@example.com',
             'role_id' => $adminRole->id,
         ]);
-        /*
-                $user = User::factory()->create(['role_id' => $userRole->id]);
 
-                User::factory()->count(4)->create(['role_id' => $userRole->id]);
+        $user = User::factory()->create(['role_id' => $userRole->id]);
 
-                Contact::factory()->count(2)->create();
+        User::factory()->count(4)->create(['role_id' => $userRole->id]);
 
-                Menu::factory()->count(2)->create();
+        Contact::factory()->count(2)->create();
 
-                Review::factory()->count(5)->create(['user_id' => $user->id]);
+        Menu::factory()->count(2)->create();
 
-                $pages = Page::factory()->count(4)->create();
+        Review::factory()->count(5)->create(['user_id' => $user->id]);
 
-                foreach ($pages as $page) {
-                    Image::factory()->forImageable($page)->create();
-                    Link::factory()->forLinkable($page)->create();
-                    Seo::factory()->forSeoable($page)->create();
-                }
+        $pages = Page::factory()->count(4)->create();
 
-                $articles = Article::factory()->count(4)->create();
+        foreach ($pages as $page) {
+            Image::factory()->forImageable($page)->create();
+            Link::factory()->forLinkable($page)->create();
+            Seo::factory()->forSeoable($page)->create();
+        }
 
-                foreach ($articles as $article) {
-                    Image::factory()->forImageable($article)->create();
-                    Link::factory()->forLinkable($article)->create();
-                    Seo::factory()->forSeoable($article)->create();
-                }
+        $articles = Article::factory()->count(4)->create();
 
-                $events = Event::factory()->count(2)->create();
+        foreach ($articles as $article) {
+            Image::factory()->forImageable($article)->create();
+            Link::factory()->forLinkable($article)->create();
+            Seo::factory()->forSeoable($article)->create();
+        }
 
-                foreach ($events as $event) {
-                    Image::factory()->forImageable($event)->create();
-                    Seo::factory()->forSeoable($event)->create();
-                    Subscription::factory()->forEvent($event)->forUser($user)->create();
-                }
-        */
+        $events = Event::factory()->count(2)->create();
+
+        foreach ($events as $event) {
+            Image::factory()->forImageable($event)->create();
+            Seo::factory()->forSeoable($event)->create();
+            Subscription::factory()->forEvent($event)->forUser($user)->create();
+        }
     }
 }

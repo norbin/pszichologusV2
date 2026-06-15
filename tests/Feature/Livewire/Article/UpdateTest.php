@@ -88,7 +88,7 @@ class UpdateTest extends TestCase
     {
         $article = Article::factory()->create();
 
-        $image = UploadedFile::fake()->image(storage_path('app/public/pages-images'), 640, 480);
+        $image = UploadedFile::fake()->image('article.jpg', 640, 480);
 
         Livewire::test(Update::class, ['article' => $article])
             ->set('imageForm.image', $image)

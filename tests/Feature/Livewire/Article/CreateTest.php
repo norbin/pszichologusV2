@@ -1,6 +1,6 @@
 <?php
 
-namespace Feature\Livewire\Article;
+namespace Tests\Feature\Livewire\Article;
 
 use App\Livewire\Articles\Create;
 use App\Livewire\Articles\Show;
@@ -20,6 +20,10 @@ class CreateTest extends TestCase
     #[Test]
     public function renders_successfully()
     {
+        $role = Role::factory()->admin()->create();
+        $user = User::factory()->create(['role_id' => $role->id]);
+        $this->actingAs($user);
+
         Livewire::test(Create::class)
             ->assertStatus(200);
     }
@@ -72,7 +76,7 @@ class CreateTest extends TestCase
         $role = Role::factory()->admin()->create();
         $user = User::factory()->create(['role_id' => $role->id]);
         $this->actingAs($user);
-        $image = UploadedFile::fake()->image(storage_path('app/public/articles-images'), 640, 480);
+        $image = UploadedFile::fake()->image('article.jpg', 640, 480);
 
         Livewire::test(Create::class)
             ->set('form.title', 'Title')

@@ -71,7 +71,7 @@ class UpdateTest extends TestCase
     {
         $event = Event::factory()->create();
 
-        $image = UploadedFile::fake()->image(storage_path('app/public/events-images'), 640, 480);
+        $image = UploadedFile::fake()->image('event.jpg', 640, 480);
 
         Livewire::test(Update::class, ['event' => $event])
             ->set('imageForm.image', $image)
