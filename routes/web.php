@@ -8,15 +8,11 @@ Route::get('/test-mail', function () {
         Mail::raw('This is a test email', function ($message) {
             $message->to('test@domain.com')->subject('Test Subject');
         });
+
         return 'Mail sent successfully!';
     } catch (\Exception $e) {
-        return 'Error: ' . $e->getMessage();
+        return 'Error: '.$e->getMessage();
     }
-});
-
-
-Route::get('/', function () {
-    return view('welcome');
 });
 
 Route::middleware([
@@ -44,6 +40,9 @@ Route::prefix('admin')->middleware(['can:admin'])->group(function () {
     Route::get('events/create', \App\Livewire\Event\Create::class)->name('events.create');
     Route::get('events/update/{event:slug}', \App\Livewire\Event\Update::class)->name('events.update');
     Route::get('readme', [ReadmeController::class, 'index'])->name('readme');
+    Route::get('home/create', \App\Livewire\Home\Create::class)->name('home.create');
+    Route::get('home/list', \App\Livewire\Home\List\Index::class)->name('home.list');
+    Route::get('home/update/{home}', \App\Livewire\Home\Update::class)->name('home.update');
 });
 
 Route::prefix('user')->middleware(['can:user'])->group(function () {
@@ -51,7 +50,8 @@ Route::prefix('user')->middleware(['can:user'])->group(function () {
     Route::get('events/subscribed', \App\Livewire\Event\Subscribed\Index::class)->name('events.subscribed');
 });
 
-Route::get('/', \App\Livewire\LandingPage::class)->name('home');
+Route::get('/', \App\Livewire\Home\Index::class)->name('home');
+Route::get('/home', \App\Livewire\Home\Index::class)->name('home.index');
 Route::get('pages/{page:slug}', \App\Livewire\Pages\Show::class)->name('pages.show')->middleware('published');
 Route::get('articles', \App\Livewire\Articles\Index::class)->name('articles');
 Route::get('articles/{article:slug}', \App\Livewire\Articles\Show::class)->name('articles.show')->middleware('published');

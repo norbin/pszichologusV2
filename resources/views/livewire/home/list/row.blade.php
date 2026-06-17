@@ -1,0 +1,17 @@
+<tr class="border-b dark:border-gray-700">
+    <td class="px-4 py-3 whitespace-nowrap dark:text-white text-center">
+        <span class="max-w-xs truncate block">
+            {{ Str::limit($home->title, 50) }}
+        </span>
+    </td>
+    <td class="px-4 py-3 whitespace-nowrap dark:text-white text-center">
+        <a href="{{ route('home.update', $home) }}" class="inline-block">
+            <x-icons.edit />
+        </a>
+    </td>
+    <td class="px-4 py-3 whitespace-nowrap dark:text-white flex justify-center">
+        <div wire:click="destroy()" wire:confirm="{{ __('Are you sure you want to delete this home content?') }}" >
+            <x-icons.trash />
+        </div>
+    </td>
+</tr>

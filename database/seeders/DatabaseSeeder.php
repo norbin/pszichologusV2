@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Article;
 use App\Models\Contact;
 use App\Models\Event;
+use App\Models\Home;
 use App\Models\Image;
 use App\Models\Link;
 use App\Models\Menu;
@@ -43,6 +44,8 @@ class DatabaseSeeder extends Seeder
         Menu::factory()->count(2)->create();
 
         Review::factory()->count(5)->create(['user_id' => $user->id]);
+
+        Home::factory()->count(4)->create();
 
         $pages = Page::factory()->count(4)->create();
 

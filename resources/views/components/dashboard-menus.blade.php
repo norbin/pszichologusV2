@@ -52,6 +52,24 @@
                     </x-nav-link>
                 </li>
             </ul>
+            <ul class="mb-6 flex flex-col gap-1.5 dark:text-white" x-data="{ open: {{ request()->routeIs('home.list') || request()->routeIs('home.create') || request()->routeIs('home.update') ? 'true' : 'false' }} }">
+                <button x-on:click="open = ! open" class="flex items-center gap-2.5 group relative rounded-sm px-4 py-2 font-medium duration-300 ease-in-out dark:hover:bg-meta-4">
+                    <x-icons.landingpage />
+                    <span>{{ __('Home') }}</span>
+                    <x-icons.arrow-down />
+                </button>
+
+                <li class="pl-10 dark:text-white" x-show="open">
+                    <x-nav-link href="{{ route('home.list') }}" :active="request()->routeIs('home.list')">
+                        {{ __('Home') }}
+                    </x-nav-link>
+                </li>
+                <li class="pl-10" x-show="open">
+                    <x-nav-link href="{{ route('home.create') }}" :active="request()->routeIs('home.create')">
+                        {{ __('Create') }}
+                    </x-nav-link>
+                </li>
+            </ul>
             <ul class="mb-6 flex flex-col gap-1.5 dark:text-white" x-data="{ open: {{ request()->routeIs('events.list') || request()->routeIs('event.create') ? 'true' : 'false' }} }">
                 <button x-on:click="open = ! open" class="flex items-center gap-2.5 group relative rounded-sm px-4 py-2 font-medium duration-300 ease-in-out dark:hover:bg-meta-4">
                     <x-icons.newspaper />
