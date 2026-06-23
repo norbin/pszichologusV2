@@ -19,9 +19,9 @@ class SeoServiceTest extends TestCase
 
         $data = \App\Facades\Seo::getSeoData($page, $seo);
 
-        $this->assertEquals($seo->description, $data['description']);
-        $this->assertEquals($seo->keywords, $data['keywords']);
-        $this->assertEquals($page->title, $data['og']['title']);
+        $this->assertEquals(e($seo->description), $data['description']);
+        $this->assertEquals(e($seo->keywords), $data['keywords']);
+        $this->assertEquals(e($page->title), $data['og']['title']);
         $this->assertTrue(filter_var($data['canonical'], FILTER_VALIDATE_URL) !== false);
     }
 }
