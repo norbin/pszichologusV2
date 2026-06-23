@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Menu;
 use App\Models\User;
 use App\Service\ApplicationServices;
 use App\Service\ImageManagerService;
@@ -9,6 +10,7 @@ use App\Service\MenuService;
 use App\Service\SeoService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
@@ -52,6 +54,10 @@ class AppServiceProvider extends ServiceProvider
         });
         Gate::define('user', function (User $user) {
             return $user->isUser();
+        });
+
+        View::composer('navigation-menu', function ($view): void {
+            $view->with('navigationMenus', Menu::order()->get());
         });
     }
 }

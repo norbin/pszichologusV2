@@ -1,17 +1,25 @@
 <tr class="border-b dark:border-gray-700">
-    <form wire:submit="updateOrder">
-        <td class="px-4 py-3 text-center">
-            <x-input-error for="form.name" class="mt-2" />
-            <x-input class="" wire:model="form.name" />
-        </td>
-        <td class="px-4 py-3 text-center">
-            <x-input class="" wire:model="form.order_id" />
-            <x-button type="submit">{{ __('Update') }}</x-button>
-        </td>
-        <td class="px-4 py-3 text-center">
-            <div class="flex justify-center" wire:click="delete" wire:confirm="{{ __('Are you sure you want to delete menu item?') }}">
+    <td class="px-4 py-3 text-center">
+        <div class="space-y-2">
+            <x-input wire:model="form.name" class="w-full" />
+            <x-input-error for="form.name" />
+        </div>
+    </td>
+    <td class="px-4 py-3 text-center">
+        <div class="space-y-2">
+            <x-input wire:model="form.order_id" class="w-full" />
+            <x-input-error for="form.order_id" />
+        </div>
+    </td>
+    <td class="px-4 py-3 text-center">
+        <div class="flex items-center justify-center gap-3">
+            <x-button type="button" wire:click="updateOrder">
+                {{ __('Update') }}
+            </x-button>
+
+            <button type="button" class="inline-flex" wire:click="delete" wire:confirm="{{ __('Are you sure you want to delete menu item?') }}" aria-label="{{ __('Delete menu item') }}">
                 <x-icons.trash />
-            </div>
-        </td>
-    </form>
+            </button>
+        </div>
+    </td>
 </tr>

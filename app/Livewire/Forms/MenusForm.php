@@ -3,6 +3,7 @@
 namespace App\Livewire\Forms;
 
 use App\Models\Menu;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Validate;
 use Livewire\Form;
 
@@ -16,7 +17,7 @@ class MenusForm extends Form
     #[Validate('required|string')]
     public $name;
 
-    public function store($routes)
+    public function store(Collection $routes): Menu
     {
         $this->validate([
             'uri' => 'required|string|unique:menus,uri,'.$this->uri]
@@ -30,7 +31,7 @@ class MenusForm extends Form
         ]);
     }
 
-    public function updateOrder($menu)
+    public function updateOrder(Menu $menu): void
     {
         $menu->update([
             'order_id' => $this->order_id,
@@ -38,7 +39,7 @@ class MenusForm extends Form
         ]);
     }
 
-    public function destroy($id)
+    public function destroy(int $id): void
     {
         $menu = Menu::findOrFail($id);
 

@@ -17,13 +17,11 @@
                             {{ __('Dashboard') }}
                         </x-nav-link>
                     @endif
-                    @if(\Illuminate\Support\Facades\Cache::has('menus'))
-                            @foreach(\Illuminate\Support\Facades\Cache::get('menus') as $menu)
-                                <x-nav-link href="{{ url($menu->uri) }}" :active="request()->is(ltrim($menu->uri, '/'))">
-                                    {{ $menu->name }}
-                                </x-nav-link>
-                            @endforeach
-                    @endif
+                    @foreach($navigationMenus as $menu)
+                        <x-nav-link href="{{ url($menu->uri) }}" :active="request()->is(ltrim($menu->uri, '/'))">
+                            {{ $menu->name }}
+                        </x-nav-link>
+                    @endforeach
                 </div>
             </div>
 
@@ -163,13 +161,11 @@
                     {{ __('Dashboard') }}
                 </x-responsive-nav-link>
             @endif
-            @if(\Illuminate\Support\Facades\Cache::has('menus'))
-                    @foreach(\App\Models\Menu::all() as $menu)
-                        <x-responsive-nav-link href="{{ url($menu->uri) }}" :active="request()->is(ltrim($menu->uri, '/'))">
-                            {{ $menu->name }}
-                        </x-responsive-nav-link>
-                    @endforeach
-            @endif
+            @foreach($navigationMenus as $menu)
+                <x-responsive-nav-link href="{{ url($menu->uri) }}" :active="request()->is(ltrim($menu->uri, '/'))">
+                    {{ $menu->name }}
+                </x-responsive-nav-link>
+            @endforeach
         </div>
 
         <!-- Responsive Settings Options -->

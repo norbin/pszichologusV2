@@ -8,7 +8,6 @@ use App\Models\Menu;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -81,7 +80,7 @@ class MenuTest extends TestCase
 
         $this->actingAs($user);
 
-        $menus = Menu::factory()->count(3)->make();
+        $menus = Menu::factory()->count(3)->create();
 
         $response = $this->get(route('menus'));
 
@@ -102,7 +101,7 @@ class MenuTest extends TestCase
 
         $menu = Menu::factory()->create(['order_id' => 999]);
 
-        Livewire::test(Row::class, ['menu' => $menu, 'order_ids' => [$menu->id => 999]])
+        Livewire::test(Row::class, ['menu' => $menu])
             ->call('delete')
             ->assertHasNoErrors()
             ->assertRedirect(route('menus'));
@@ -111,35 +110,21 @@ class MenuTest extends TestCase
     }
 
     #[Test]
-    public function test_menus_are_cached_after_fetching()
+    public function test_navigation_menu_reads_menus_from_database()
     {
-        $menus = Menu::factory()->count(1)->make();
+        $admin = Role::factory()->admin()->create();
 
-        Cache::spy();
+        $user = User::factory()->create(['role_id' => $admin->id]);
 
-        Menu::refreshMenuCache();
+        $this->actingAs($user);
 
-        Cache::shouldHaveReceived('forever')
-            ->once();
-
-        Cache::assertPut('menus', Menu::orderBy('order_id')->get(), \Mockery::any());
-
-    }
-
-    public function test_menu_cache_is_refreshed()
-    {
-        // Create some menus
         $menus = Menu::factory()->count(3)->create();
 
-        // Trigger a cache refresh by saving a menu
-        $newMenu = Menu::factory()->create(['order_id' => 4]);
+        $response = $this->get(route('dashboard'));
 
-        // Assert the cache contains all menus in the correct order
-        $cachedMenus = Cache::get('menus');
-        $this->assertCount(4, $cachedMenus);
-        $this->assertEquals(
-            Menu::orderBy('order_id')->pluck('id')->all(),
-            $cachedMenus->pluck('id')->all()
-        );
+        $menus->each(function (Menu $menu) use ($response): void {
+            $response->assertSee($menu->name);
+            $response->assertSee($menu->uri);
+        });
     }
 }

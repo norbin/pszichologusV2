@@ -5,8 +5,10 @@ namespace App\Livewire\Menus;
 use App\Facades\MenusService;
 use App\Livewire\Forms\MenusForm;
 use App\Models\Menu;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Log;
 use Livewire\Component;
+use Livewire\Features\SupportRedirects\Redirector;
 
 class ListIndex extends Component
 {
@@ -16,20 +18,14 @@ class ListIndex extends Component
 
     public $routes;
 
-    public $order_ids = [];
-
-    public function mount()
+    public function mount(): void
     {
         $this->routes = MenusService::routes();
 
         $this->menus = Menu::order()->get();
-
-        foreach ($this->menus as $menu) {
-            $this->order_ids[$menu->id] = $menu->order_id;
-        }
     }
 
-    public function save()
+    public function save(): Redirector
     {
         $menu = $this->form->store($this->routes);
 
@@ -40,11 +36,10 @@ class ListIndex extends Component
         return redirect()->route('menus');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.menus.list')
             ->with('menus', $this->menus)
-            ->with('order_ids', $this->order_ids)
             ->layout('layouts.app');
     }
 }
