@@ -1,6 +1,6 @@
 <?php
 
-namespace Feature\Livewire\Article;
+namespace Tests\Feature\Livewire\Article;
 
 use App\Livewire\Articles\Show;
 use App\Livewire\Articles\Update;
