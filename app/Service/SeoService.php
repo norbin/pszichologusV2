@@ -8,10 +8,11 @@ use App\Models\Page;
 use App\Models\Seo;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Collection;
 
 class SeoService
 {
-    public function getSeoData(Model $model)
+    public function getSeoData(Model $model): Collection
     {
         if ($model instanceof Page || $model instanceof Article || $model instanceof Event) {
             /** @var Seo $seo */
@@ -20,14 +21,18 @@ class SeoService
             throw new ModelNotFoundException;
         }
 
-        $image = $seo->image ?? false;
+        $description = $seo?->description ?? $this->getModelDescription($model);
+        $keywords = $seo?->keywords ?? config('seo.keywords');
+        $author = $seo?->author ?? config('seo.author');
+        $robots = $seo?->robots ?? config('seo.robots');
+        $image = $seo?->image;
 
         return collect([
-            'description' => e($seo->description),
-            'keywords' => e($seo->keywords),
-            'author' => e($seo->author),
-            'robots' => e($seo->robots),
-            'image' => e($seo->image),
+            'description' => e($description),
+            'keywords' => e($keywords),
+            'author' => e($author),
+            'robots' => e($robots),
+            'image' => e($image),
             'canonical' => match (true) {
                 $model instanceof Page => e(route('pages.show', $model->slug)),
                 $model instanceof Article => e(route('articles.show', $model->slug)),
@@ -35,7 +40,7 @@ class SeoService
             },
             'og' => [
                 'title' => e($model->title),
-                'description' => e($seo->description),
+                'description' => e($description),
                 'url' => match (true) {
                     $model instanceof Page => e(route('pages.show', $model->slug)),
                     $model instanceof Article => e(route('articles.show', $model->slug)),
@@ -47,6 +52,14 @@ class SeoService
                 'locale' => e(config('app.faker_locale')),
             ],
         ]);
+    }
+
+    private function getModelDescription(Page|Article|Event $model): string
+    {
+        return strip_tags((string) match (true) {
+            $model instanceof Event => $model->description,
+            default => $model->content,
+        });
     }
 
     public function getSeoForReviews()

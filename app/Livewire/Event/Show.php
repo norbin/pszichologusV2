@@ -11,26 +11,28 @@ class Show extends Component
 {
     public $event;
 
-    public function mount(Event $event)
+    public function mount(Event $event): void
     {
         $this->event = $event->load(['user', 'images', 'seo']);
     }
 
-    public function subscribe()
+    public function subscribe(): mixed
     {
         if (auth()->check()) {
             $user = auth()->user();
             $result = auth()->user()->subscribeEvent($this->event);
+
             if ($result) {
                 Log::info(':user subscribed to event :id', ['id' => $this->event->id, 'user' => $user->id]);
                 session()->flash('flash.banner', __('You are now subscribed to this event'));
-                redirect()->route('events.show', ['event' => $this->event]);
                 event(new EventSubscription($this->event, $user));
 
+                return redirect()->route('events.show', ['event' => $this->event]);
             } else {
                 Log::info(':user already subscribed to event :id', ['id' => $this->event->id, 'user' => $user->id]);
                 session()->flash('flash.banner', __('Already subscribed to this event'));
-                redirect()->route('events.show', ['event' => $this->event]);
+
+                return redirect()->route('events.show', ['event' => $this->event]);
             }
         } else {
             session()->flash('message', 'You need to be logged in to subscribe to this event.');
