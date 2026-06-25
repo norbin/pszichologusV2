@@ -12,5 +12,6 @@ class Home extends Model
     protected $fillable = [
         'title',
         'description',
+        'url',
     ];
 }

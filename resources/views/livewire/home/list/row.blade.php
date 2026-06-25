@@ -5,6 +5,15 @@
         </span>
     </td>
     <td class="px-4 py-3 whitespace-nowrap dark:text-white text-center">
+        @if($home->url)
+            <a href="{{ $home->url }}" class="max-w-xs truncate block text-[#00aaba] hover:text-[#008f9d]">
+                {{ Str::limit($home->url, 50) }}
+            </a>
+        @else
+            <span class="text-gray-400">-</span>
+        @endif
+    </td>
+    <td class="px-4 py-3 whitespace-nowrap dark:text-white text-center">
         <a href="{{ route('home.update', $home) }}" class="inline-block">
             <x-icons.edit />
         </a>

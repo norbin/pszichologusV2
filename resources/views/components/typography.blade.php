@@ -1,0 +1,3 @@
+<div {{ $attributes->merge(['class' => 'max-w-none text-base leading-8 text-gray-700 dark:text-gray-200 [&_a]:font-semibold [&_a]:text-teal-700 [&_a]:underline-offset-4 hover:[&_a]:underline dark:[&_a]:text-teal-300 [&_blockquote]:border-l-4 [&_blockquote]:border-teal-600 [&_blockquote]:pl-5 [&_blockquote]:italic [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-gray-950 dark:[&_h2]:text-white [&_h3]:mt-8 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-gray-950 dark:[&_h3]:text-white [&_li]:pl-1 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_p]:my-5 [&_strong]:font-semibold [&_strong]:text-gray-950 dark:[&_strong]:text-white [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6']) }}>
+    {{ $slot }}
+</div>

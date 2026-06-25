@@ -12,6 +12,8 @@ class HomeForm extends Form
 
     public ?string $description = null;
 
+    public ?string $url = null;
+
     public ?Home $home = null;
 
     public function rules(): array
@@ -26,6 +28,11 @@ class HomeForm extends Form
                 'required',
                 'string',
             ],
+            'url' => [
+                'nullable',
+                'url',
+                'max:255',
+            ],
         ];
     }
 
@@ -34,6 +41,7 @@ class HomeForm extends Form
         $this->home = $home;
         $this->title = $home->title;
         $this->description = $home->description;
+        $this->url = $home->url;
     }
 
     public function updateHome(Home $home): Home
@@ -43,6 +51,7 @@ class HomeForm extends Form
         $home->update([
             'title' => $this->title,
             'description' => $this->description,
+            'url' => $this->url,
         ]);
 
         return $home;

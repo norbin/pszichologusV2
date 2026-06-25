@@ -35,13 +35,19 @@
     @endif
 
     <!-- Page Content -->
-    <main class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
-        <div class="col col-span-9 dark:bg-gray-800">
-            <div class="p-6 lg:p-8 bg-white border-b border-gray-200 dark:bg-gray-800 dark:text-white">
-                {{ $slot }}
+    @if (isset($fullWidth))
+        <main>
+            {{ $slot }}
+        </main>
+    @else
+        <main class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+            <div class="col col-span-9 dark:bg-gray-800">
+                <div class="p-6 lg:p-8 bg-white border-b border-gray-200 dark:bg-gray-800 dark:text-white">
+                    {{ $slot }}
+                </div>
             </div>
-        </div>
-    </main>
+        </main>
+    @endif
     <x-footer />
 </div>
 

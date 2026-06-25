@@ -26,6 +26,7 @@ class CreateTest extends TestCase
         Livewire::test(Create::class)
             ->set('form.title', 'Home title')
             ->set('form.description', 'Home description')
+            ->set('form.url', 'https://example.com/home')
             ->call('save')
             ->assertHasNoErrors()
             ->assertRedirect(route('home'));
@@ -34,7 +35,19 @@ class CreateTest extends TestCase
         $this->assertDatabaseHas('homes', [
             'title' => 'Home title',
             'description' => 'Home description',
+            'url' => 'https://example.com/home',
         ]);
+    }
+
+    #[Test]
+    public function url_must_be_valid_when_present(): void
+    {
+        Livewire::test(Create::class)
+            ->set('form.title', 'Home title')
+            ->set('form.description', 'Home description')
+            ->set('form.url', 'not-a-url')
+            ->call('save')
+            ->assertHasErrors(['form.url']);
     }
 
     #[Test]

@@ -21,6 +21,7 @@ class UpdateTest extends TestCase
         Livewire::test(Update::class, ['home' => $home])
             ->assertSet('form.title', $home->title)
             ->assertSet('form.description', $home->description)
+            ->assertSet('form.url', $home->url)
             ->assertStatus(200);
     }
 
@@ -32,6 +33,7 @@ class UpdateTest extends TestCase
         Livewire::test(Update::class, ['home' => $home])
             ->set('form.title', 'Updated title')
             ->set('form.description', 'Updated description')
+            ->set('form.url', 'https://example.com/updated-home')
             ->call('update')
             ->assertHasNoErrors()
             ->assertRedirect(route('home'));
@@ -40,7 +42,21 @@ class UpdateTest extends TestCase
             'id' => $home->id,
             'title' => 'Updated title',
             'description' => 'Updated description',
+            'url' => 'https://example.com/updated-home',
         ]);
+    }
+
+    #[Test]
+    public function url_must_be_valid_when_present(): void
+    {
+        $home = Home::factory()->create();
+
+        Livewire::test(Update::class, ['home' => $home])
+            ->set('form.title', 'Updated title')
+            ->set('form.description', 'Updated description')
+            ->set('form.url', 'not-a-url')
+            ->call('update')
+            ->assertHasErrors(['form.url']);
     }
 
     #[Test]

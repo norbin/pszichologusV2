@@ -1,64 +1,59 @@
-<div class="max-w-4xl mx-auto p-6 bg-white shadow-md rounded-lg dark:border-gray-800 dark:bg-gray-800">
+<article>
     <x-slot name="title">
         {{ $event->title }}
     </x-slot>
+
     @push('seo')
         @if(!app()->environment('testing'))
             <x-seo :data="\App\Facades\Seo::getSeoData($event)" />
         @endif
     @endpush
-    <h2 class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white text-center">
-        {{ $event->title }}
-    </h2>
-    @if (session('message'))
-        <x-flash-message type="{{ session('message-type', 'success') }}" />
-    @endif
-    <!-- Event Image -->
-    <div class="overflow-hidden rounded-lg pt-4">
-        @if(isset($event->images))
-            @foreach($event->images as $key => $image)
-                @if($loop->first)
-                    <img class="object-cover w-full" src="{{ asset('storage/' . $image->path . $image->name) }}" alt="{{ $image->name }}">
-                @endif
-            @endforeach
-        @else
-            <img
-                src="https://via.placeholder.com/800x400"
-                alt="Event Image"
-                class="w-full object-cover"
-            />
+
+    @php
+        $image = $event->images->first();
+    @endphp
+
+    <x-public-page :eyebrow="__('Event')" :title="$event->title">
+        @if (session('message'))
+            <div class="mb-8">
+                <x-flash-message type="{{ session('message-type', 'success') }}" />
+            </div>
         @endif
-    </div>
 
-    <!-- Event Content -->
-    <div class="mt-6">
-        <h1 class="text-2xl font-bold text-gray-800 dark:text-white">
-            {{ $event->title }}
-        </h1>
+        @if($image)
+            <div class="mb-10 overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-900">
+                <img class="max-h-[34rem] w-full object-cover" src="{{ asset('storage/'.$image->path.$image->name) }}" alt="{{ $image->name }}">
+            </div>
+        @endif
 
-        <div class="pt-1">
-            <p class="text-gray-700 text-base mb-4 dark:text-gray-50">
+        <div class="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[1fr_18rem]">
+            <x-typography>
                 {!! $event->description !!}
-            </p>
-        </div>
+            </x-typography>
 
-        <!-- Event Details -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-600 dark:text-gray-200 pt-4">
-            <div>
-                <span class="font-semibold">{{ __('Start Date') }} : </span> {{ \Carbon\Carbon::make($event->date)->translatedFormat('Y F d l H:i') }}
-            </div>
-            <div class="col-span-2">
-                <span class="font-semibold">{{ __('Location') }} : </span> {{ $event->location }}
-            </div>
-        </div>
+            <aside class="h-fit rounded-lg border border-gray-200 bg-gray-50 p-5 dark:border-gray-700 dark:bg-gray-900">
+                <dl class="space-y-5 text-sm text-gray-600 dark:text-gray-300">
+                    <div>
+                        <dt class="font-semibold text-gray-950 dark:text-white">{{ __('Start Date') }}</dt>
+                        <dd class="mt-1">{{ \Carbon\Carbon::make($event->date)->translatedFormat('Y F d l H:i') }}</dd>
+                    </div>
+                    <div>
+                        <dt class="font-semibold text-gray-950 dark:text-white">{{ __('Location') }}</dt>
+                        <dd class="mt-1">{{ $event->location }}</dd>
+                    </div>
+                </dl>
 
-        <!-- Subscription Button -->
-        <div class="mt-6">
-            <button
-                class="px-6 py-3 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 transition" wire:click="subscribe"
-            >
-                {{ __('Subscribe') }}
-            </button>
+                <button
+                    class="mt-6 inline-flex w-full items-center justify-center rounded-md bg-gray-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70 dark:bg-white dark:text-gray-950 dark:hover:bg-teal-100 dark:focus:ring-offset-gray-900"
+                    type="button"
+                    wire:click="subscribe"
+                    wire:loading.attr="disabled"
+                    wire:target="subscribe"
+                >
+                    <span wire:loading.remove wire:target="subscribe">{{ __('Subscribe') }}</span>
+                    <span wire:loading wire:target="subscribe">{{ __('Sending...') }}</span>
+                </button>
+            </aside>
         </div>
-    </div>
-</div>
+    </x-public-page>
+</article>

@@ -9,6 +9,9 @@
                 {{__('Title')}}
             </th>
             <th class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                {{__('URL')}}
+            </th>
+            <th class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white">
                 {{__('Edit')}}
             </th>
             <th class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white">

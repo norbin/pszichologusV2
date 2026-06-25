@@ -26,10 +26,13 @@ class ListTest extends TestCase
     #[Test]
     public function it_can_see_home_content(): void
     {
-        $home = Home::factory()->create();
+        $home = Home::factory()->create([
+            'url' => 'https://example.com/home-content',
+        ]);
 
         Livewire::test(Index::class)
-            ->assertSee($home->title);
+            ->assertSee($home->title)
+            ->assertSee($home->url);
     }
 
     #[Test]

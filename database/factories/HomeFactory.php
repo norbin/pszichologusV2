@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\Home;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Home>
+ * @extends Factory<Home>
  */
 class HomeFactory extends Factory
 {
@@ -19,6 +20,7 @@ class HomeFactory extends Factory
         return [
             'title' => $this->faker->sentence(),
             'description' => $this->faker->paragraph(),
+            'url' => $this->faker->optional()->url(),
         ];
     }
 }

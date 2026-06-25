@@ -14,6 +14,9 @@ class CreateForm extends Form
     #[Validate('required|string')]
     public ?string $description = null;
 
+    #[Validate('nullable|url|max:255')]
+    public ?string $url = null;
+
     public function store(): Home
     {
         $this->validate();
@@ -21,6 +24,7 @@ class CreateForm extends Form
         return Home::query()->create([
             'title' => $this->title,
             'description' => $this->description,
+            'url' => $this->url,
         ]);
     }
 }

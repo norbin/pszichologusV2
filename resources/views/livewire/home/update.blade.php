@@ -18,6 +18,12 @@
             <x-input-error for="form.description" class="mt-2" />
         </div>
 
+        <div>
+            <x-label for="url" value="{{ __('URL') }}" class="py-3" />
+            <x-input class="w-full" id="url" type="url" wire:model="form.url" autocomplete="url" />
+            <x-input-error for="form.url" class="mt-2" />
+        </div>
+
         <div class="pt-5">
             <x-button>
                 <div wire:loading class="pr-1">

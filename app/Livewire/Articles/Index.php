@@ -11,7 +11,7 @@ class Index extends Component
 
     public function mount()
     {
-        $this->articles = Article::latest()->get();
+        $this->articles = Article::with('images')->latest()->get();
     }
 
     public function render()
