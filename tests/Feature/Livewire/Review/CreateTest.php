@@ -75,7 +75,7 @@ class CreateTest extends TestCase
         $reviews = Review::all();
 
         Livewire::test(Index::class, ['reviews' => $reviews])
-            ->assertSee(asset('storage/'.$reviews->first()->image_path.$reviews->first()->image_name));
+            ->assertSee($reviews->first()->images()->first()->url);
     }
 
     #[Test]

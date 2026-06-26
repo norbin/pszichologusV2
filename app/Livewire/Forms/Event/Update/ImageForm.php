@@ -5,7 +5,6 @@ namespace App\Livewire\Forms\Event\Update;
 use App\Facades\ImageManager;
 use App\Models\Event;
 use App\Models\Image;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Validate;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\Form;
@@ -31,7 +30,7 @@ class ImageForm extends Form
             $path = 'events-images/';
             $name = $this->image->hashName();
             $filename = $path.$name;
-            ImageManager::read($this->image)->scale(width: 800)->toJpg(90)->store(null, $filename);
+            ImageManager::read($this->image)->scale(width: 800)->toJpg(90)->store(Image::DISK, $filename);
 
             // Save new image in the database
             $event->images()->create([
@@ -46,7 +45,7 @@ class ImageForm extends Form
         $image = $event->images()->first();
 
         if ($image instanceof Image) {
-            Storage::disk('local')->delete($image->full_path);
+            $image->deleteFile();
         }
 
         $event->images()->delete();

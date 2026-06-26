@@ -13,5 +13,6 @@ class Home extends Model
         'title',
         'description',
         'url',
+        'image',
     ];
 }

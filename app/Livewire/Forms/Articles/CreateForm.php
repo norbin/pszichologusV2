@@ -65,7 +65,7 @@ class CreateForm extends Form
             $path = 'articles-images/';
             $name = $this->image->hashName();
             $filename = $path.$name;
-            ImageManager::read($this->image)->scale(width: 800)->toJpg(90)->store(null, $filename);
+            ImageManager::read($this->image)->scale(width: 800)->toJpg(90)->store(Image::DISK, $filename);
 
             $article->images()->create([
                 'path' => $path,

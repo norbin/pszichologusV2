@@ -53,11 +53,11 @@
                         @if($review->images && ! $review->images->isEmpty())
                             @foreach($review->images as $image)
                                 @if($loop->first)
-                                    <img class="h-24 w-24 rounded-lg object-cover" src="{{ asset('storage/'.$image->path.$image->name) }}" alt="{{ $image->name }}">
+                                    <img class="h-24 w-24 rounded-lg object-cover" src="{{ $image->url }}" alt="{{ $image->name }}">
                                 @endif
                             @endforeach
                         @else
-                            <img src="{{ asset('storage/reviews-images/review-google.jpeg') }}" class="h-24 w-24 rounded-lg object-cover" alt="review default page">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url('reviews-images/review-google.jpeg') }}" class="h-24 w-24 rounded-lg object-cover" alt="review default page">
                         @endif
                     </div>
                 </article>

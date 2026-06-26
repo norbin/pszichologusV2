@@ -49,13 +49,11 @@ class ListTest extends TestCase
     public function test_can_delete_page()
     {
         $page = Page::factory()->create();
+        Storage::fake('public');
 
         $image = Image::factory()->forImageable($page)->create();
 
-        Storage::fake('local');
-
-        $imagePath = 'pages-images/'.uniqid().'.png';
-        Storage::disk('public')->put($imagePath, 'dummy content');
+        $imagePath = $image->full_path;
 
         Livewire::test(Row::class, ['page' => $page])
             ->call('destroy')
@@ -64,6 +62,6 @@ class ListTest extends TestCase
 
         $this->assertDatabaseCount('pages', 0);
 
-        $this->assertFalse(Storage::disk('local')->exists($imagePath));
+        $this->assertFalse(Storage::disk('public')->exists($imagePath));
     }
 }

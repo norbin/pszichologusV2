@@ -26,6 +26,21 @@
             'https://kovesdikrisztina.hu/wp-content/uploads/2023/05/Onismereti-csoport.png',
             'https://kovesdikrisztina.hu/wp-content/uploads/2020/01/Keith-Wako.jpg',
         ];
+
+        $homeImage = static function (?string $image, string $fallback): string {
+            if (blank($image)) {
+                return $fallback;
+            }
+
+            if (\Illuminate\Support\Str::startsWith($image, ['http://', 'https://', '/'])) {
+                return $image;
+            }
+
+            return \Illuminate\Support\Facades\Storage::disk('public')->url($image);
+        };
+
+        $primaryHome = $homes->first();
+        $secondaryHome = $homes->get(1);
     @endphp
 
     <section
@@ -124,32 +139,32 @@
         <div class="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2">
             <div class="space-y-6">
                 <h2 class="text-3xl font-light leading-tight text-gray-900 dark:text-white">
-                    {{ $homes->first()?->title ?? __('Szépséggel, reménnyel, figyelemmel megélni az életet') }}
+                    {{ $primaryHome?->title ?? __('Szépséggel, reménnyel, figyelemmel megélni az életet') }}
                 </h2>
                 <p class="text-base leading-8 text-gray-600 dark:text-gray-300">
-                    {{ $homes->first()?->description ?? __('Az önismereti munka segít közelebb kerülni a saját érzésekhez, döntésekhez és kapcsolódásokhoz. A folyamat biztonságos, elfogadó környezetben történik.') }}
+                    {{ $primaryHome?->description ?? __('Az önismereti munka segít közelebb kerülni a saját érzésekhez, döntésekhez és kapcsolódásokhoz. A folyamat biztonságos, elfogadó környezetben történik.') }}
                 </p>
-                <a href="{{ $homes->first()?->url ?? route('contact') }}" class="inline-flex border-2 border-[#00aaba] bg-[#00aaba] px-8 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#008f9d]">
+                <a href="{{ $primaryHome?->url ?? route('contact') }}" class="inline-flex border-2 border-[#00aaba] bg-[#00aaba] px-8 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#008f9d]">
                     {{ __('Tovább') }}
                 </a>
             </div>
 
-            <img src="{{ $featureImages[0] }}" alt="{{ __('Önismereti csoport illusztráció') }}" class="w-full object-cover shadow-sm">
+            <img src="{{ $homeImage($primaryHome?->image, $featureImages[0]) }}" alt="{{ $primaryHome?->title ?? __('Önismereti csoport illusztráció') }}" class="w-full object-cover shadow-sm">
         </div>
     </section>
 
     <section class="bg-gray-100 px-6 py-20 dark:bg-gray-900">
         <div class="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2">
-            <img src="{{ $featureImages[0] }}" alt="{{ __('Önismereti csoport illusztráció') }}" class="w-full object-cover shadow-sm">
+            <img src="{{ $homeImage($secondaryHome?->image, $featureImages[0]) }}" alt="{{ $secondaryHome?->title ?? __('Önismereti csoport illusztráció') }}" class="w-full object-cover shadow-sm">
 
             <div class="space-y-6">
                 <h2 class="text-3xl font-light leading-tight text-gray-900 dark:text-white">
-                    {{ $homes[1]?->title ?? __('Szépséggel, reménnyel, figyelemmel megélni az életet') }}
+                    {{ $secondaryHome?->title ?? __('Szépséggel, reménnyel, figyelemmel megélni az életet') }}
                 </h2>
                 <p class="text-base leading-8 text-gray-600 dark:text-gray-300">
-                    {{ $homes[1]?->description ?? __('Az önismereti munka segít közelebb kerülni a saját érzésekhez, döntésekhez és kapcsolódásokhoz. A folyamat biztonságos, elfogadó környezetben történik.') }}
+                    {{ $secondaryHome?->description ?? __('Az önismereti munka segít közelebb kerülni a saját érzésekhez, döntésekhez és kapcsolódásokhoz. A folyamat biztonságos, elfogadó környezetben történik.') }}
                 </p>
-                <a href="{{ $homes[1]?->url ?? route('contact') }}" class="inline-flex border-2 border-[#00aaba] bg-[#00aaba] px-8 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#008f9d]">
+                <a href="{{ $secondaryHome?->url ?? route('contact') }}" class="inline-flex border-2 border-[#00aaba] bg-[#00aaba] px-8 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#008f9d]">
                     {{ __('Tovább') }}
                 </a>
             </div>
@@ -224,7 +239,7 @@
                         </a>
                     </div>
                     @if($image)
-                        <img src="{{ asset('storage/'.$image->path.$image->name) }}" alt="{{ $image->name }}" class="h-14 w-14 object-cover">
+                        <img src="{{ $image->url }}" alt="{{ $image->name }}" class="w-full object-cover shadow-sm">
                     @else
                         <img src="{{ $featureImages[0] }}" alt="{{ __('Önismereti csoport illusztráció') }}" class="w-full object-cover shadow-sm">
                     @endif
@@ -267,7 +282,7 @@
                         <article class="flex h-full flex-col border-t-4 border-[#00aaba] bg-gray-50 p-7 shadow-sm dark:bg-gray-900" wire:key="home-review-{{ $review->id }}">
                             <div class="flex items-center gap-4">
                                 @if($image)
-                                    <img src="{{ asset('storage/'.$image->path.$image->name) }}" alt="{{ $image->name }}" class="h-14 w-14 object-cover">
+                                    <img src="{{ $image->url }}" alt="{{ $image->name }}" class="h-14 w-14 object-cover">
                                 @else
                                     <div class="flex h-14 w-14 items-center justify-center bg-[#00aaba] text-lg font-semibold text-white">
                                         {{ \Illuminate\Support\Str::of($reviewer ?: __('V'))->substr(0, 1)->upper() }}

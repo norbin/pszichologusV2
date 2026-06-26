@@ -17,6 +17,9 @@ class CreateForm extends Form
     #[Validate('nullable|url|max:255')]
     public ?string $url = null;
 
+    #[Validate('nullable|string|max:2048')]
+    public ?string $image = null;
+
     public function store(): Home
     {
         $this->validate();
@@ -25,6 +28,7 @@ class CreateForm extends Form
             'title' => $this->title,
             'description' => $this->description,
             'url' => $this->url,
+            'image' => $this->image,
         ]);
     }
 }

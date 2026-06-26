@@ -4,7 +4,6 @@ namespace App\Livewire\Review\List;
 
 use App\Models\Review;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 
 class Row extends Component
@@ -25,7 +24,7 @@ class Row extends Component
         $this->review->delete();
 
         if ($image = $this->review->images()->first()) {
-            Storage::disk('local')->delete($image->full_path);
+            $image->deleteFile();
         }
 
         session()->flash('message', __("Review of $user->name 's deleted successfully."));

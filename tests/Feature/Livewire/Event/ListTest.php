@@ -54,13 +54,11 @@ class ListTest extends TestCase
     public function test_can_delete_event()
     {
         $event = Event::factory()->create();
+        Storage::fake('public');
 
         $image = Image::factory()->forImageable($event)->create();
 
-        Storage::fake('local');
-
-        $imagePath = 'events-images/'.uniqid().'.png';
-        Storage::disk('public')->put($imagePath, 'dummy content');
+        $imagePath = $image->full_path;
 
         Livewire::test(Row::class, ['event' => $event])
             ->call('destroy')
@@ -69,6 +67,6 @@ class ListTest extends TestCase
 
         $this->assertDatabaseCount('events', 0);
 
-        $this->assertFalse(Storage::disk('local')->exists($imagePath));
+        $this->assertFalse(Storage::disk('public')->exists($imagePath));
     }
 }

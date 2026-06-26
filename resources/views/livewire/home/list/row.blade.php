@@ -14,6 +14,15 @@
         @endif
     </td>
     <td class="px-4 py-3 whitespace-nowrap dark:text-white text-center">
+        @if($home->image)
+            <span class="max-w-xs truncate block">
+                {{ Str::limit($home->image, 50) }}
+            </span>
+        @else
+            <span class="text-gray-400">-</span>
+        @endif
+    </td>
+    <td class="px-4 py-3 whitespace-nowrap dark:text-white text-center">
         <a href="{{ route('home.update', $home) }}" class="inline-block">
             <x-icons.edit />
         </a>

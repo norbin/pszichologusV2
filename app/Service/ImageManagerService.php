@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Models\Image;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\ImageManager;
 
@@ -33,7 +34,7 @@ class ImageManagerService
     {
         umask(0002);
 
-        $disk = $disk ?? config('filesystems.default');
+        $disk = $disk ?? Image::DISK;
 
         Storage::disk($disk)->put($filename, $this->image);
 

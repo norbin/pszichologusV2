@@ -23,7 +23,7 @@
                 <article class="flex h-full flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-gray-700 dark:bg-gray-900">
                     @if($image)
                         <a href="{{ route('articles.show', ['article' => $article]) }}" class="block aspect-[16/9] overflow-hidden bg-gray-100 dark:bg-gray-800">
-                            <img class="h-full w-full object-cover" src="{{ asset('storage/'.$image->path.$image->name) }}" alt="{{ $image->name }}">
+                            <img class="h-full w-full object-cover" src="{{ $image->url }}" alt="{{ $image->name }}">
                         </a>
                     @endif
 

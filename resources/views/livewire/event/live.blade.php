@@ -23,7 +23,7 @@
                 <article class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-900">
                     @if($image)
                         <a href="{{ route('events.show', ['event' => $event]) }}" class="block aspect-[16/9] overflow-hidden bg-gray-100 dark:bg-gray-800">
-                            <img class="h-full w-full object-cover" src="{{ asset('storage/'.$image->path.$image->name) }}" alt="{{ $image->name }}">
+                            <img class="h-full w-full object-cover" src="{{ $image->url }}" alt="{{ $image->name }}">
                         </a>
                     @endif
 

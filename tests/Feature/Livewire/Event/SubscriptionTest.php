@@ -31,7 +31,7 @@ class SubscriptionTest extends TestCase
         Livewire::test(Show::class, ['event' => $event])
             ->call('subscribe')
             ->assertHasNoErrors()
-            ->assertSuccessful();
+            ->assertRedirect(route('events.show', $event));
 
         $this->assertDatabaseHas('subscriptions', ['event_id' => $event->id, 'user_id' => $user->id]);
         $this->assertCount(1, SubscriptionModel::all());
@@ -55,7 +55,8 @@ class SubscriptionTest extends TestCase
 
         Livewire::test(Show::class, ['event' => $event])
             ->call('subscribe')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertRedirect(route('events.show', $event));
 
         $this->assertDatabaseHas('subscriptions', [
             'user_id' => $user->id,
@@ -78,7 +79,8 @@ class SubscriptionTest extends TestCase
 
         Livewire::test(Show::class, ['event' => $event])
             ->call('subscribe')
-            ->assertSessionHas('flash.banner', __('Already subscribed to this event'));
+            ->assertSessionHas('flash.banner', __('Already subscribed to this event'))
+            ->assertRedirect(route('events.show', $event));
 
         $this->assertEquals(1, SubscriptionModel::where('user_id', $user->id)->where('event_id', $event->id)->count());
     }

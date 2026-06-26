@@ -11,7 +11,7 @@ use Tests\TestCase;
 
 class ImageManagerTest extends TestCase
 {
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         Storage::fake('public');
@@ -32,7 +32,7 @@ class ImageManagerTest extends TestCase
     }
 
     #[Test]
-    public function it_can_store_on_local_or_public_storage()
+    public function it_stores_processed_images_on_public_storage_by_default()
     {
         $fakeImage = UploadedFile::fake()->image('image.jpg', 100, 100);
 
@@ -44,18 +44,8 @@ class ImageManagerTest extends TestCase
         ImageManager::read($fakeImage)
             ->cover(600, 600)
             ->toJpeg(90)
-            ->store('local', $filename);
+            ->store(null, $filename);
 
-        // Assert the image was stored in the correct location on local disk
-        Storage::disk('local')->assertExists($filename);
-
-        // Process and store the image using the ImageManager facade
-        ImageManager::read($fakeImage)
-            ->cover(600, 600)
-            ->toJpeg(90)
-            ->store('public', $filename);
-
-        // Assert the image was stored in the correct location on local disk
         Storage::disk('public')->assertExists($filename);
     }
 

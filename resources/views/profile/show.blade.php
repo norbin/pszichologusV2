@@ -35,7 +35,7 @@
                 <x-section-border />
             @endif
 
-            @if (JoelButcher\Socialstream\Socialstream::show())
+            @if (app(\App\Service\OAuthProviderService::class)->enabledProviders()->isNotEmpty())
                 <div class="mt-10 sm:mt-0">
                     @livewire('profile.connected-accounts-form')
                 </div>

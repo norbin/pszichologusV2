@@ -27,6 +27,7 @@ class CreateTest extends TestCase
             ->set('form.title', 'Home title')
             ->set('form.description', 'Home description')
             ->set('form.url', 'https://example.com/home')
+            ->set('form.image', 'https://example.com/home.jpg')
             ->call('save')
             ->assertHasNoErrors()
             ->assertRedirect(route('home'));
@@ -36,6 +37,7 @@ class CreateTest extends TestCase
             'title' => 'Home title',
             'description' => 'Home description',
             'url' => 'https://example.com/home',
+            'image' => 'https://example.com/home.jpg',
         ]);
     }
 

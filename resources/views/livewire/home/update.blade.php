@@ -24,6 +24,12 @@
             <x-input-error for="form.url" class="mt-2" />
         </div>
 
+        <div>
+            <x-label for="image" value="{{ __('Image') }}" class="py-3" />
+            <x-input class="w-full" id="image" type="text" wire:model="form.image" autocomplete="off" placeholder="https://example.com/image.jpg" />
+            <x-input-error for="form.image" class="mt-2" />
+        </div>
+
         <div class="pt-5">
             <x-button>
                 <div wire:loading class="pr-1">

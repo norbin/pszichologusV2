@@ -4,7 +4,6 @@ namespace App\Livewire\Event\List;
 
 use App\Models\Event;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 
 class Row extends Component
@@ -32,7 +31,7 @@ class Row extends Component
         $this->event->delete();
 
         if ($image = $this->event->images->first()) {
-            Storage::disk('local')->delete($image->full_path);
+            $image->deleteFile();
         }
 
         session()->flash('message', __("Event $event->title deleted successfully."));

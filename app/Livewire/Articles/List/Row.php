@@ -4,7 +4,6 @@ namespace App\Livewire\Articles\List;
 
 use App\Models\Article;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 
 class Row extends Component
@@ -37,7 +36,7 @@ class Row extends Component
 
         if ($image = $this->article->images()->first()) {
 
-            Storage::disk('local')->delete($image->full_path);
+            $image->deleteFile();
         }
 
         session()->flash('message', __("Article $article->title deleted successfully."));

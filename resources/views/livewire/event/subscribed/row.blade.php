@@ -8,7 +8,7 @@
         @if(isset($event->images))
             @foreach($event->images as $key => $image)
                 @if($loop->first)
-                    <img class="object-cover w-full" src="{{ asset('storage/' . $image->path . $image->name) }}" alt="{{ $image->name }}">
+                    <img class="object-cover w-full" src="{{ $image->url }}" alt="{{ $image->name }}">
                 @endif
             @endforeach
         @else

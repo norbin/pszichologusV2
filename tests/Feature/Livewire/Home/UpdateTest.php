@@ -22,6 +22,7 @@ class UpdateTest extends TestCase
             ->assertSet('form.title', $home->title)
             ->assertSet('form.description', $home->description)
             ->assertSet('form.url', $home->url)
+            ->assertSet('form.image', $home->image)
             ->assertStatus(200);
     }
 
@@ -34,6 +35,7 @@ class UpdateTest extends TestCase
             ->set('form.title', 'Updated title')
             ->set('form.description', 'Updated description')
             ->set('form.url', 'https://example.com/updated-home')
+            ->set('form.image', 'homes/updated-home.jpg')
             ->call('update')
             ->assertHasNoErrors()
             ->assertRedirect(route('home'));
@@ -43,6 +45,7 @@ class UpdateTest extends TestCase
             'title' => 'Updated title',
             'description' => 'Updated description',
             'url' => 'https://example.com/updated-home',
+            'image' => 'homes/updated-home.jpg',
         ]);
     }
 

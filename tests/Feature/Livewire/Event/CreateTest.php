@@ -73,7 +73,7 @@ class CreateTest extends TestCase
         Livewire::test(Show::class, ['event' => $event])
             ->assertSee($event->image);
         Livewire::test(Show::class, ['event' => $event])
-            ->assertSee(asset('storage/'.$event->image_path.$event->image_name));
+            ->assertSee($event->images()->first()->url);
     }
 
     #[Test]

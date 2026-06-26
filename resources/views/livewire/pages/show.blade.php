@@ -17,7 +17,7 @@
     <x-public-page :title="$page->title">
         @if($image)
             <div class="mb-10 overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-900">
-                <img class="max-h-[34rem] w-full object-cover" src="{{ asset('storage/'.$image->path.$image->name) }}" alt="{{ $image->name }}">
+                <img class="max-h-[34rem] w-full object-cover" src="{{ $image->url }}" alt="{{ $image->name }}">
             </div>
         @endif
 

@@ -21,6 +21,7 @@ class HomeFactory extends Factory
             'title' => $this->faker->sentence(),
             'description' => $this->faker->paragraph(),
             'url' => $this->faker->optional()->url(),
+            'image' => $this->faker->optional()->imageUrl(1200, 800, 'wellness'),
         ];
     }
 }

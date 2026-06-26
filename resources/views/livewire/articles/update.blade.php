@@ -44,7 +44,7 @@
         <div class="">
             @if ($imageForm->existingImage)
                 <div class="relative inline-block">
-                    <img src="{{ asset('storage/' . $imageForm->existingImage->path . $imageForm->existingImage->name) }}" alt="{{ $imageForm->existingImage->name }}"
+                    <img src="{{ $imageForm->existingImage->url }}" alt="{{ $imageForm->existingImage->name }}"
                          width="300" height="300" class="block">
                     <span class="absolute top-0 right-0 bg-red-500 text-white text-xs font-bold rounded-full px-2 py-1 cursor-pointer"
                           wire:click="deleteImage">

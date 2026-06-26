@@ -32,6 +32,7 @@ class IndexTest extends TestCase
             'title' => 'Landing headline',
             'description' => 'Landing description',
             'url' => 'https://example.com/landing',
+            'image' => 'https://example.com/landing.jpg',
         ]);
 
         Livewire::test(Index::class)
@@ -39,6 +40,7 @@ class IndexTest extends TestCase
             ->assertSee('Landing headline')
             ->assertSee('Landing description')
             ->assertSee('https://example.com/landing')
+            ->assertSee('https://example.com/landing.jpg')
             ->assertSee('Események')
             ->assertSee('Kapcsolat')
             ->assertSee('Üzenet küldése');

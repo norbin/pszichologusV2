@@ -96,18 +96,19 @@ class UpdateTest extends TestCase
             ->assertHasNoErrors();
 
         Livewire::test(Show::class, ['page' => $page])
-            ->assertSee(asset('storage/'.$page->image_path.$page->image_name));
+            ->assertSee($page->images()->first()->url);
     }
 
     #[Test]
     public function test_image_can_delete()
     {
         $page = Page::factory()->create();
+        Storage::fake('public');
         $image = Image::factory()->forImageable($page)->create();
 
-        $imagePath = $image->path.$image->name;
+        $imagePath = $image->full_path;
 
-        $this->assertTrue(Storage::disk('local')->exists($imagePath), 'File should exist before deletion.');
+        $this->assertTrue(Storage::disk('public')->exists($imagePath), 'File should exist before deletion.');
 
         Livewire::test(Update::class, ['page' => $page])
             ->call('deleteImage')
@@ -115,6 +116,6 @@ class UpdateTest extends TestCase
 
         $this->assertDatabaseMissing($image->getTable(), ['id' => $image->id]);
 
-        $this->assertFalse(Storage::disk('local')->exists($imagePath), 'File should be deleted.');
+        $this->assertFalse(Storage::disk('public')->exists($imagePath), 'File should be deleted.');
     }
 }
