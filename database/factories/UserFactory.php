@@ -7,11 +7,10 @@ use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
-use JoelButcher\Socialstream\Providers;
 use Laravel\Jetstream\Features as JetstreamFeatures;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
+ * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
@@ -26,7 +25,7 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
-            'password' => '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // password
+            'password' => bcrypt('password'), // password
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'remember_token' => Str::random(10),
@@ -71,7 +70,7 @@ class UserFactory extends Factory
      */
     public function withConnectedAccount(string $provider, ?callable $callback = null): static
     {
-        if (! Providers::enabled($provider)) {
+        if (! array_key_exists($provider, config('oauth.providers', []))) {
             return $this->state([]);
         }
 
@@ -82,7 +81,7 @@ class UserFactory extends Factory
                     'user_id' => $user->id,
                 ])
                 ->when(is_callable($callback), $callback),
-            'ownedTeams'
+            'connectedAccounts'
         );
     }
 }

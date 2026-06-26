@@ -10,7 +10,10 @@
     "nightwatch": false,
     "sail": false,
     "skills": [
+        "fortify-development",
         "laravel-best-practices",
+        "pulse-development",
+        "socialite-development",
         "livewire-development",
         "tailwindcss-development"
     ]

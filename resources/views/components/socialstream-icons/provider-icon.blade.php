@@ -1,38 +1,38 @@
 <div class="text-gray-900 dark:text-gray-100">
     @switch($provider)
-        @case(\JoelButcher\Socialstream\Providers::bitbucket())
+        @case('bitbucket')
             <x-socialstream-icons.bitbucket {{ $attributes }} />
             @break
 
-        @case (JoelButcher\Socialstream\Providers::facebook())
-            <x-socialstream-icons.facebook {{$attributes}} />
+        @case('facebook')
+            <x-socialstream-icons.facebook {{ $attributes }} />
             @break
 
-        @case (JoelButcher\Socialstream\Providers::github())
-            <x-socialstream-icons.github {{$attributes}} />
+        @case('github')
+            <x-socialstream-icons.github {{ $attributes }} />
             @break
 
-        @case (JoelButcher\Socialstream\Providers::gitlab())
-            <x-socialstream-icons.gitlab {{$attributes}} />
+        @case('gitlab')
+            <x-socialstream-icons.gitlab {{ $attributes }} />
             @break
 
-        @case (JoelButcher\Socialstream\Providers::google())
-            <x-socialstream-icons.google {{$attributes}} />
+        @case('google')
+            <x-socialstream-icons.google {{ $attributes }} />
             @break
 
-        @case (JoelButcher\Socialstream\Providers::linkedin())
-        @case (JoelButcher\Socialstream\Providers::linkedinOpenId())
-            <x-socialstream-icons.linkedin {{$attributes}} />
+        @case('linkedin')
+        @case('linkedin-openid')
+            <x-socialstream-icons.linkedin {{ $attributes }} />
             @break
 
-        @case (JoelButcher\Socialstream\Providers::slack())
-            <x-socialstream-icons.slack {{$attributes}} />
+        @case('slack')
+            <x-socialstream-icons.slack {{ $attributes }} />
             @break
 
-        @case (JoelButcher\Socialstream\Providers::twitterOAuth1())
-        @case (JoelButcher\Socialstream\Providers::twitterOAuth2())
-        @case (JoelButcher\Socialstream\Providers::twitter())
-            <x-socialstream-icons.twitter {{$attributes}} />
+        @case('twitter-oauth-1')
+        @case('twitter-oauth-2')
+        @case('twitter')
+            <x-socialstream-icons.twitter {{ $attributes }} />
             @break
     @endswitch
 </div>
