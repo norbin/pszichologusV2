@@ -8,6 +8,7 @@ use App\Models\Menu;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -126,5 +127,32 @@ class MenuTest extends TestCase
             $response->assertSee($menu->name);
             $response->assertSee($menu->uri);
         });
+    }
+
+    #[Test]
+    public function admin_menu_routes_use_back_admin_prefix(): void
+    {
+        $admin = Role::factory()->admin()->create();
+        $user = User::factory()->create(['role_id' => $admin->id]);
+
+        $this->actingAs($user);
+
+        $this->assertSame('/back_admin/menus', route('menus', absolute: false));
+        $this->assertStringContainsString('Disallow: /back_admin/', file_get_contents(public_path('robots.txt')));
+        $this->assertStringNotContainsString('Disallow: /admin/', file_get_contents(public_path('robots.txt')));
+
+        $menuId = DB::table('menus')->insertGetId([
+            'name' => 'Legacy admin menu',
+            'uri' => 'admin/menus',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->assertSame('back_admin/menus', Menu::findOrFail($menuId)->uri);
+
+        $this->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('/back_admin/menus')
+            ->assertDontSee('/admin/menus');
     }
 }

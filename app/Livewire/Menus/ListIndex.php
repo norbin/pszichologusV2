@@ -6,9 +6,9 @@ use App\Facades\MenusService;
 use App\Livewire\Forms\MenusForm;
 use App\Models\Menu;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
 use Livewire\Component;
+use Livewire\Features\SupportRedirects\Redirector;
 
 class ListIndex extends Component
 {
@@ -25,7 +25,7 @@ class ListIndex extends Component
         $this->menus = Menu::order()->get();
     }
 
-    public function save(): RedirectResponse
+    public function save(): Redirector
     {
         $menu = $this->form->store($this->routes);
 

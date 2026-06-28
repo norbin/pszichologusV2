@@ -5,9 +5,9 @@ namespace App\Livewire\Menus;
 use App\Livewire\Forms\MenusForm;
 use App\Models\Menu;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
 use Livewire\Component;
+use Livewire\Features\SupportRedirects\Redirector;
 
 class Row extends Component
 {
@@ -26,7 +26,7 @@ class Row extends Component
         $this->form->order_id = $menu->order_id;
     }
 
-    public function updateOrder(): RedirectResponse
+    public function updateOrder(): Redirector
     {
         $this->form->updateOrder($this->menu);
 
@@ -37,7 +37,7 @@ class Row extends Component
         return redirect()->route('menus');
     }
 
-    public function delete(): RedirectResponse
+    public function delete(): Redirector
     {
         $this->form->destroy($this->menu->id);
 
