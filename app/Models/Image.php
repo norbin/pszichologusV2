@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * @property-read string $canonical_url
@@ -23,6 +24,17 @@ class Image extends Model
         'name',
         'path',
     ];
+
+    /**
+     * @return array{path: string, name: string}
+     */
+    public static function attributesFromFullPath(string $fullPath): array
+    {
+        return [
+            'path' => Str::finish(Str::beforeLast($fullPath, '/'), '/'),
+            'name' => Str::afterLast($fullPath, '/'),
+        ];
+    }
 
     public function imageable(): MorphTo
     {

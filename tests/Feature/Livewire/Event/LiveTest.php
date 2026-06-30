@@ -31,4 +31,21 @@ class LiveTest extends TestCase
             ->assertDontSee($event1->title)
             ->assertHasNoErrors();
     }
+
+    #[Test]
+    public function can_not_see_unpublished_events(): void
+    {
+        $publishedEvent = Event::factory()->create([
+            'date' => now()->addDay(),
+            'published' => true,
+        ]);
+        $unpublishedEvent = Event::factory()->create([
+            'date' => now()->addDay(),
+            'published' => false,
+        ]);
+
+        Livewire::test(Live::class)
+            ->assertSee($publishedEvent->title)
+            ->assertDontSee($unpublishedEvent->title);
+    }
 }

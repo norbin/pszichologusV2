@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class PolicyTest extends TestCase
 {
+    use RefreshDatabase;
+
     #[Test]
     public function test_policy_is_rendered_successfully(): void
     {

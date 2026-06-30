@@ -3,6 +3,7 @@
 namespace Tests\Feature\Middleware;
 
 use App\Models\Article;
+use App\Models\Event;
 use App\Models\Page;
 use App\Models\Role;
 use App\Models\User;
@@ -31,6 +32,24 @@ class PageAccessTest extends TestCase
         $response = $this->get(route('articles.show', $article));
 
         $response->assertStatus(200);
+    }
+
+    #[Test]
+    public function test_visitor_can_see_published_event(): void
+    {
+        $event = Event::factory()->create(['published' => true]);
+
+        $this->get(route('events.show', $event))
+            ->assertOk();
+    }
+
+    #[Test]
+    public function test_visitor_can_not_see_unpublished_event(): void
+    {
+        $event = Event::factory()->create(['published' => false]);
+
+        $this->get(route('events.show', $event))
+            ->assertForbidden();
     }
 
     #[Test]

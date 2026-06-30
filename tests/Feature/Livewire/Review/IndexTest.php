@@ -31,4 +31,21 @@ class IndexTest extends TestCase
             ->assertSee('Client')
             ->assertSee(__('Add Review'));
     }
+
+    #[Test]
+    public function does_not_render_unpublished_reviews(): void
+    {
+        $publishedReview = Review::factory()->for(User::factory())->create([
+            'content' => 'Published review content.',
+            'published' => true,
+        ]);
+        $unpublishedReview = Review::factory()->for(User::factory())->create([
+            'content' => 'Unpublished review content.',
+            'published' => false,
+        ]);
+
+        Livewire::test(Index::class)
+            ->assertSee($publishedReview->content)
+            ->assertDontSee($unpublishedReview->content);
+    }
 }

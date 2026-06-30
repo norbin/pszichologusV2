@@ -11,7 +11,11 @@ class Live extends Component
 
     public function mount()
     {
-        $this->events = Event::with('images')->latest()->whereDate('date', '>=', now())->get();
+        $this->events = Event::with('images')
+            ->where('published', true)
+            ->whereDate('date', '>=', now())
+            ->latest()
+            ->get();
     }
 
     public function render()

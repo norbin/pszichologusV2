@@ -13,11 +13,12 @@ class EnsureModelPublished
     /**
      * Handle an incoming request.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $model = $request->route()->parameter('page') ?? $request->route()->parameter('article'); // Directly access the model passed by route
+        $model = collect($request->route()->parameters())
+            ->first(fn (mixed $parameter): bool => $parameter instanceof Model);
 
         if (! is_object($model)) {
             abort(403, 'The requested model was not found.');

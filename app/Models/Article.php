@@ -17,6 +17,7 @@ class Article extends Model implements Sitemapable
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'title',
         'content',
         'published',

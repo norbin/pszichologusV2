@@ -22,7 +22,10 @@ class Index extends Component
     public function render()
     {
         return view('livewire.review.index')
-            ->with('reviews', Review::with('user')->with('images')->latestFirst()->get())
+            ->with('reviews', Review::with(['user', 'images'])
+                ->where('published', true)
+                ->latestFirst()
+                ->get())
             ->layout('layouts.visitor');
     }
 }

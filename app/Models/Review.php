@@ -18,10 +18,12 @@ class Review extends Model
         'is_anonymous',
         'anonymous_name',
         'rating',
+        'published',
     ];
 
     protected $casts = [
         'is_anonymous' => 'boolean',
+        'published' => 'boolean',
     ];
 
     public function images(): MorphMany

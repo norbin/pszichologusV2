@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,7 +16,7 @@ use Spatie\Sitemap\Contracts\Sitemapable;
 use Spatie\Sitemap\Tags\Url;
 
 /**
- * @property \Illuminate\Database\Eloquent\Collection|User[] $subscribers
+ * @property Collection|User[] $subscribers
  *
  * @method static \Illuminate\Database\Eloquent\Builder withSubscribers()
  */
@@ -24,11 +25,21 @@ class Event extends Model implements Sitemapable
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'title',
         'description',
         'date',
         'location',
+        'published',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'date' => 'datetime',
+            'published' => 'boolean',
+        ];
+    }
 
     public function subscriptions(): HasMany
     {
