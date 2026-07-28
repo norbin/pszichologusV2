@@ -16,7 +16,7 @@
         class="px-4 py-6"
     >
         @if(\Illuminate\Support\Facades\Auth::user()->isAdmin())
-            <ul class="mb-6 flex flex-col gap-1.5 dark:text-white" x-data="{ open: {{ request()->routeIs('users') || request()->routeIs('profile.show') ? 'true' : 'false' }} }">
+            <ul class="mb-6 flex flex-col gap-1.5 dark:text-white" x-data="{ open: {{ request()->routeIs('users') || request()->routeIs('filament.account.auth.profile') ? 'true' : 'false' }} }">
                 <button x-on:click="open = ! open" class="flex items-center gap-2.5 group relative rounded-sm px-4 py-2 font-medium duration-300 ease-in-out dark:hover:bg-meta-4">
                     <x-icons.users />
                     <span>{{ __('Users') }}</span>  <!-- Wrap text in span for styling -->
@@ -29,7 +29,7 @@
                     </x-nav-link>
                 </li>
                 <li class="pl-10" x-show="open">
-                    <x-nav-link href="{{ route('profile.show') }}" :active="request()->routeIs('profile.show')">
+                    <x-nav-link href="{{ filament()->getPanel('account')->getProfileUrl() }}" :active="request()->routeIs('filament.account.auth.profile')">
                         {{ __('Profile') }}
                     </x-nav-link>
                 </li>
@@ -57,7 +57,7 @@
                 </button>
                 <li class="pl-10" x-show="open">
                     <x-nav-link href="{{ route('events.lives') }}" :active="request()->routeIs('events.lives')">
-                        {{ __('Live Events') }}
+                        {{ __('EventsIndex Events') }}
                     </x-nav-link>
                 </li>
                 <li class="pl-10" x-show="open">
@@ -75,7 +75,7 @@
             </ul>
             <ul class="mb-6 flex flex-col gap-1.5 dark:text-white">
                 <li class="pl-10">
-                    <x-nav-link href="{{ route('profile.show') }}" :active="request()->routeIs('profile.show')">
+                    <x-nav-link href="{{ filament()->getPanel('account')->getProfileUrl() }}" :active="request()->routeIs('filament.account.auth.profile')">
                         {{ __('Profile') }}
                     </x-nav-link>
                 </li>

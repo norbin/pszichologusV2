@@ -5,3 +5,7 @@
 [x-cloak] {
     display: none;
 }
+.fi-theme-switcher-btn:has(span) {
+    width: auto;
+    padding-inline: 0.625rem;
+}
