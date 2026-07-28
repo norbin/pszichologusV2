@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\Seo;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Seo>
+ * @extends Factory<Seo>
  */
 class SeoFactory extends Factory
 {

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Pages\Tables;
 use App\Models\Page;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
+use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -15,6 +16,7 @@ use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Collection;
 
 class PagesTable
 {
@@ -38,8 +40,10 @@ class PagesTable
                     }),
                 TextColumn::make('title')
                     ->label(__('Title'))
+                    ->url(fn ($record) => route('filament.admin.resources.pages.view', $record->id))
                     ->searchable(),
                 TextColumn::make('slug')
+                    ->url(fn ($record) => route('pages.show', $record->slug))
                     ->searchable(),
                 IconColumn::make('published')
                     ->label(__('Published'))
@@ -59,6 +63,11 @@ class PagesTable
             ->defaultSort('updated_at', 'desc')
             ->recordActions([
                 ActionGroup::make([
+                    Action::make('view')
+                        ->label(__('View'))
+                        ->icon(Heroicon::OutlinedEye)
+                        ->color('warning')
+                        ->url(fn (Page $record): string => route('pages.show', $record->id)),
                     Action::make('publish')
                         ->label(__('Publish'))
                         ->icon(Heroicon::OutlinedEye)
@@ -77,6 +86,26 @@ class PagesTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    BulkAction::make('publish')
+                        ->label(__('Publish'))
+                        ->icon(Heroicon::OutlinedEye)
+                        ->color('success')
+                        ->requiresConfirmation()
+                        ->action(function (Collection $records): void {
+                            $records->each->update([
+                                'published' => true,
+                            ]);
+                        }),
+                    BulkAction::make('unpublish')
+                        ->label(__('Unpublish'))
+                        ->icon(Heroicon::OutlinedEyeSlash)
+                        ->color('warning')
+                        ->requiresConfirmation()
+                        ->action(function (Collection $records): void {
+                            $records->each->update([
+                                'published' => false,
+                            ]);
+                        }),
                     DeleteBulkAction::make(),
                 ]),
             ]);

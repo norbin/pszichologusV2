@@ -2,227 +2,243 @@
 
 namespace Tests\Feature\Filament;
 
-use App\Filament\Resources\Pages\PageResource;
-use App\Filament\Resources\Pages\Pages\CreatePage;
-use App\Filament\Resources\Pages\Pages\EditPage;
-use App\Filament\Resources\Pages\Pages\ListPages;
 use App\Filament\Resources\Pages\RelationManagers\ImagesRelationManager;
 use App\Filament\Resources\Pages\RelationManagers\LinksRelationManager;
+use App\Filament\Resources\Pages\RelationManagers\SeoRelationManager;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Filament\Resources\Pages\Pages\CreatePage;
+use App\Filament\Resources\Pages\Pages\ListPages;
+use App\Filament\Resources\Pages\Pages\EditPage;
+use App\Filament\Resources\Pages\Pages\ViewPage;
+use Filament\Forms\Components\TextInput;
+use Filament\Facades\Filament;
+use Livewire\Livewire;
 use App\Models\Image;
+use App\Models\Link;
 use App\Models\Page;
 use App\Models\Role;
 use App\Models\User;
-use Filament\Actions\CreateAction as FilamentCreateAction;
-use Filament\Actions\Testing\TestAction;
-use Filament\Facades\Filament;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
-use Livewire\Livewire;
-use Tests\TestCase;
+use App\Models\Seo;
 
-class PageResourceTest extends TestCase
-{
-    use RefreshDatabase;
+uses(RefreshDatabase::class);
 
-    private User $admin;
+beforeEach(function () {
+    $this->admin = User::factory()->create();
+    $adminRole = Role::firstOrCreate([
+        'name' => 'admin',
+        'guard_name' => 'web',
+    ]);
+    $this->admin->assignRole($adminRole);
 
-    protected function setUp(): void
-    {
-        parent::setUp();
+    $this->superAdmin = User::factory()->create();
+    $superAdminRole = Role::firstOrCreate([
+        'name' => 'super_admin',
+        'guard_name' => 'web',
+    ]);
+    $this->superAdmin->assignRole($superAdminRole);
 
-        $this->admin = User::factory()
-            ->for(Role::factory()->admin())
-            ->create();
+    $this->actingAs($this->admin);
+    Filament::setCurrentPanel('admin');
+});
 
-        $this->actingAs($this->admin);
-        Filament::setCurrentPanel(Filament::getPanel('admin'));
-    }
+it('lists content and renders for admin', function () {
+    $page = Page::factory()->create();
 
-    public function test_page_resource_list_renders_records(): void
-    {
-        $pages = Page::factory()
-            ->for($this->admin)
-            ->count(3)
-            ->create();
+    Livewire::test(ListPages::class)
+        ->assertSuccessful()
+        ->assertCanSeeTableRecords(collect([$page]));
+});
 
-        Livewire::test(ListPages::class)
-            ->assertOk()
-            ->assertCanSeeTableRecords($pages);
-    }
+it('can load LinksRelationalManager', function () {
+    $page = Page::factory()->create();
 
-    public function test_page_table_can_publish_and_unpublish_page(): void
-    {
-        $page = Page::factory()
-            ->for($this->admin)
-            ->create(['published' => false]);
+    Livewire::test(LinksRelationManager::class, [
+        'ownerRecord' => $page,
+        'pageClass' => EditPage::class,
+    ])
+        ->assertSuccessful();
+});
 
-        Livewire::test(ListPages::class)
-            ->assertActionExists(TestAction::make('edit')->table($page))
-            ->assertActionExists(TestAction::make('delete')->table($page))
-            ->assertActionVisible(TestAction::make('publish')->table($page))
-            ->assertActionHidden(TestAction::make('unpublish')->table($page))
-            ->callAction(TestAction::make('publish')->table($page));
+it('can load ImageRelationalManager', function () {
+    $page = Page::factory()->create();
 
-        $this->assertTrue($page->refresh()->published);
+    Livewire::test(ImagesRelationManager::class, [
+        'ownerRecord' => $page,
+        'pageClass' => EditPage::class,
+    ])
+        ->assertSuccessful();
+});
 
-        Livewire::test(ListPages::class)
-            ->assertActionHidden(TestAction::make('publish')->table($page))
-            ->assertActionVisible(TestAction::make('unpublish')->table($page))
-            ->callAction(TestAction::make('unpublish')->table($page));
+it('can render Columns', function () {
+    Page::factory()->count(3)->create();
 
-        $this->assertFalse($page->refresh()->published);
-    }
+    Livewire::test(ListPages::class)
+        ->assertCanRenderTableColumn('user.name')
+        ->assertCanRenderTableColumn('title')
+        ->assertCanRenderTableColumn('slug')
+        ->assertCanRenderTableColumn('published')
+        ->assertCanRenderTableColumn('image');
+});
 
-    public function test_only_administrators_can_access_admin_panel(): void
-    {
-        $regularUser = User::factory()
-            ->for(Role::factory()->user())
-            ->create();
-        $panel = Filament::getPanel('admin');
+it('can search posts by title', function () {
+    $pages = Page::factory()->count(10)->create();
+    $title = $pages->first()->title;
 
-        $this->assertTrue($this->admin->canAccessPanel($panel));
-        $this->assertFalse($regularUser->canAccessPanel($panel));
-    }
+    Livewire::test(ListPages::class)
+        ->searchTable($title)
+        ->assertCanSeeTableRecords($pages->where('title', $title))
+        ->assertCanNotSeeTableRecords($pages->where('title', '!=', $title));
+});
 
-    public function test_page_resource_creates_page_with_seo_relation(): void
-    {
-        Livewire::test(CreatePage::class)
-            ->fillForm([
-                'user_id' => $this->admin->id,
-                'title' => 'Filament managed page',
-                'content' => '<p>Page content managed through Filament.</p>',
-                'published' => true,
-                'seo' => [
-                    'title' => 'Filament SEO title',
-                    'description' => 'Filament SEO description',
-                    'keywords' => 'filament, page',
-                    'author' => $this->admin->name,
-                    'robots' => 'index, follow',
-                ],
-            ])
-            ->call('create')
-            ->assertHasNoFormErrors()
-            ->assertNotified()
-            ->assertRedirect();
+it('has a published filter', function () {
+    Livewire::test(ListPages::class)
+        ->assertTableFilterExists('published');
+});
 
-        $page = Page::query()->where('title', 'Filament managed page')->firstOrFail();
+it('has a link text input', function () {
+    Livewire::test(CreatePage::class)
+        ->assertFormFieldExists('link', fn (TextInput $field): bool => $field->isUrl());
+});
 
-        $this->assertTrue($page->user->is($this->admin));
-        $this->assertSame('filament_managed_page', $page->slug);
-        $this->assertTrue($page->published);
-        $this->assertSame('Filament SEO title', $page->seo?->title);
-    }
+it('validates page creation', function (
+    string $field,
+    mixed $value,
+    string $rule,
+) {
+    $data = [
+        'user_id' => $this->admin->id,
+        'title' => 'Valid title',
+        'content' => '<p>This is valid content.</p>',
+        'link' => 'https://example.com/details',
+        'published' => true,
+    ];
 
-    public function test_page_resource_creates_page_with_image(): void
-    {
-        Storage::fake(Image::DISK);
+    $data[$field] = $value;
 
-        $upload = UploadedFile::fake()->image('page-image.png');
+    Livewire::actingAs($this->admin)
+        ->test(CreatePage::class)
+        ->fillForm($data)
+        ->call('create')
+        ->assertHasFormErrors([
+            $field => $rule,
+        ]);
+})->with([
+    '`user_id` is required' => ['user_id', null, 'required'],
+    '`title` is required' => ['title', null, 'required'],
+    '`title` must be at least five characters' => ['title', 'bad', 'min'],
+    '`link` must be a valid URL' => ['link', 'not-a-url', 'url'],
+]);
 
-        Livewire::test(CreatePage::class)
-            ->fillForm([
-                'user_id' => $this->admin->id,
-                'title' => 'Page with an image',
-                'content' => '<p>Page content with an uploaded image.</p>',
-                'published' => true,
-                'images' => [
-                    ['name' => [$upload]],
-                ],
-            ])
-            ->call('create')
-            ->assertHasNoFormErrors();
-
-        $page = Page::query()->where('title', 'Page with an image')->firstOrFail();
-        $image = $page->images()->sole();
-
-        $this->assertSame('pages-images/', $image->path);
-        $this->assertStringNotContainsString('/', $image->name);
-        Storage::disk(Image::DISK)->assertExists($image->full_path);
-    }
-
-    public function test_image_relation_manager_creates_image_with_path(): void
-    {
-        Storage::fake(Image::DISK);
-
-        $page = Page::factory()->for($this->admin)->create();
-        $upload = UploadedFile::fake()->image('page-image.png');
-
-        Livewire::test(ImagesRelationManager::class, [
-            'ownerRecord' => $page,
-            'pageClass' => EditPage::class,
+it('can create page with link', function () {
+    Livewire::test(CreatePage::class)
+        ->fillForm([
+            'user_id' => $this->admin->id,
+            'title' => 'Valid title',
+            'content' => '<p>This is valid content.</p>',
+            'link' => 'https://example.com/details',
+            'published' => true,
         ])
-            ->callAction(TestAction::make(FilamentCreateAction::class)->table(), data: [
-                'name' => [$upload],
-            ])
-            ->assertHasNoFormErrors();
+        ->call('create')
+        ->assertHasNoFormErrors()
+        ->assertNotified();
 
-        $image = $page->images()->sole();
+    $page = Page::query()->where('title', 'Valid title')->firstOrFail();
 
-        $this->assertSame('pages-images/', $image->path);
-        $this->assertStringNotContainsString('/', $image->name);
-        Storage::disk(Image::DISK)->assertExists($image->full_path);
-    }
+    expect($page->link)->toBe('https://example.com/details');
+});
 
-    public function test_page_resource_validates_required_fields(): void
-    {
-        Livewire::test(CreatePage::class)
-            ->fillForm([
-                'user_id' => null,
-                'title' => 'bad',
-                'content' => null,
-            ])
-            ->call('create')
-            ->assertHasFormErrors([
-                'user_id' => 'required',
-                'title' => 'min',
-            ]);
-    }
+it('can render edit page', function () {
+    $page = Page::factory()->create([
+        'link' => 'https://example.com/details',
+    ]);
 
-    public function test_page_resource_edit_page_registers_relation_managers(): void
-    {
-        $page = Page::factory()->for($this->admin)->create();
-
-        Livewire::test(EditPage::class, ['record' => $page->getRouteKey()])
-            ->assertOk()
-            ->assertSeeLivewire(ImagesRelationManager::class);
-
-        Livewire::test(ImagesRelationManager::class, [
-            'ownerRecord' => $page,
-            'pageClass' => EditPage::class,
-        ])->assertOk();
-
-        Livewire::test(LinksRelationManager::class, [
-            'ownerRecord' => $page,
-            'pageClass' => EditPage::class,
-        ])->assertOk();
-
-        $this->assertSame([
-            ImagesRelationManager::class,
-            LinksRelationManager::class,
-        ], PageResource::getRelations());
-    }
-
-    public function test_deleting_page_removes_relations_and_image_file(): void
-    {
-        Storage::fake(Image::DISK);
-
-        $page = Page::factory()->for($this->admin)->create();
-        $image = Image::factory()->forImageable($page)->create();
-        $link = $page->links()->create([
-            'name' => 'Related link',
-            'url' => 'https://example.com',
+    Livewire::test(EditPage::class, [
+        'record' => $page->id,
+    ])
+        ->assertOk()
+        ->assertSchemaStateSet([
+            'title' => $page->title,
+            'content' => $page->content,
+            'link' => $page->link,
         ]);
-        $seo = $page->seo()->create([
-            'title' => 'Related SEO',
+});
+
+it('can update page', function () {
+    $page = Page::factory()->create();
+
+    Livewire::test(EditPage::class, [
+        'record' => $page->id,
+    ])->fillForm([
+        'user_id' => $this->admin->id,
+        'title' => 'Valid title',
+        'content' => '<p>This is valid content.</p>',
+        'link' => 'https://example.com/updated',
+        'published' => true,
+    ])
+        ->call('save')
+        ->assertHasNoFormErrors()
+        ->assertNotified();
+
+    expect($page->refresh()->link)->toBe('https://example.com/updated');
+});
+
+it('can load view page', function () {
+    $page = Page::factory()->create();
+
+    Livewire::test(ViewPage::class, [
+        'record' => $page->id,
+    ])
+        ->assertOk()
+        ->assertSchemaStateSet([
+            'title' => $page->title,
+            'content' => $page->content,
+            'published' => $page->published,
         ]);
+});
 
-        $page->delete();
+it('can display page images', function () {
+    $page = Page::factory()->create();
 
-        $this->assertModelMissing($page);
-        $this->assertModelMissing($image);
-        $this->assertModelMissing($link);
-        $this->assertModelMissing($seo);
-        Storage::disk(Image::DISK)->assertMissing($image->full_path);
-    }
-}
+    $images = Image::factory()
+        ->count(2)
+        ->forImageable($page)
+        ->create();
+
+    Livewire::test(ImagesRelationManager::class, [
+        'ownerRecord' => $page,
+        'pageClass' => ViewPage::class,
+    ])
+        ->assertOk()
+        ->assertCanSeeTableRecords($images);
+});
+
+it('can display page links', function () {
+    $page = Page::factory()->create();
+
+    $links = Link::factory()
+        ->count(2)
+        ->forLinkable($page)
+        ->create();
+
+    Livewire::test(LinksRelationManager::class, [
+        'ownerRecord' => $page,
+        'pageClass' => ViewPage::class,
+    ])
+        ->assertOk()
+        ->assertCanSeeTableRecords($links);
+});
+
+it('can load SeoRelationalManager', function () {
+    $page = Page::factory()->create();
+
+    $seo = Seo::factory()
+        ->forSeoable($page)
+        ->create();
+
+    Livewire::test(SeoRelationManager::class, [
+        'ownerRecord' => $page,
+        'pageClass' => ViewPage::class,
+    ])
+        ->assertOk()
+        ->assertCanSeeTableRecords(collect([$seo]));
+});

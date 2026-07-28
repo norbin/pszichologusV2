@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('title');
             $table->text('content');
             $table->string('slug');
+            $table->string('link')->nullable();
             $table->boolean('published')->default(true);
             $table->timestamps();
         });

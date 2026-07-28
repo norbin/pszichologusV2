@@ -36,6 +36,10 @@ class PageForm
                     ->label(__('Content'))
                     ->required()
                     ->columnSpanFull(),
+                TextInput::make('link')
+                    ->label(__('Link'))
+                    ->url()
+                    ->maxLength(255),
                 TextInput::make('slug')
                     ->disabled()
                     ->dehydrated(false)
@@ -44,6 +48,33 @@ class PageForm
                     ->label(__('Published'))
                     ->default(true)
                     ->required(),
+                Section::make('SEO')
+                    ->relationship('seo')
+                    ->schema([
+                        TextInput::make('title')
+                            ->label(__('Title'))
+                            ->maxLength(255),
+                        TextInput::make('description')
+                            ->label(__('Description'))
+                            ->columnSpanFull(),
+                        Textarea::make('keywords')
+                            ->label(__('Keywords'))
+                            ->columnSpanFull(),
+                        TextInput::make('author')
+                            ->label(__('Author'))
+                            ->maxLength(255),
+                        Select::make('robots')
+                            ->label(__('Robots'))
+                            ->options([
+                                'index' => 'index',
+                                'noindex' => 'noindex',
+                                'nofollow' => 'nofollow',
+                                'noarchive' => 'noarchive',
+                                'nosnippet' => 'nosnippet',
+                                'noimage' => 'noimage',
+                            ]),
+                    ])
+                    ->columnSpanFull(),
                 Repeater::make('images')
                     ->label(__('Image'))
                     ->relationship()
@@ -65,27 +96,6 @@ class PageForm
                     ->defaultItems(0)
                     ->addActionLabel(__('Add image'))
                     ->visible(fn (string $operation): bool => $operation === 'create')
-                    ->columnSpanFull(),
-                Section::make('SEO')
-                    ->relationship('seo')
-                    ->schema([
-                        TextInput::make('title')
-                            ->label(__('Title'))
-                            ->maxLength(255),
-                        TextInput::make('author')
-                            ->label(__('Author'))
-                            ->maxLength(255),
-                        Textarea::make('description')
-                            ->label(__('Description'))
-                            ->columnSpanFull(),
-                        Textarea::make('keywords')
-                            ->label(__('Keywords'))
-                            ->columnSpanFull(),
-                        TextInput::make('robots')
-                            ->label(__('Robots'))
-                            ->maxLength(255),
-                    ])
-                    ->columns(2)
                     ->columnSpanFull(),
             ]);
     }

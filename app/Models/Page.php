@@ -20,6 +20,7 @@ class Page extends Model implements Sitemapable
         'user_id',
         'title',
         'content',
+        'link',
         'published',
     ];
 

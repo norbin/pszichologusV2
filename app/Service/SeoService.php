@@ -9,6 +9,8 @@ use App\Models\Seo;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+use Illuminate\Support\Stringable;
 
 class SeoService
 {
@@ -21,45 +23,67 @@ class SeoService
             throw new ModelNotFoundException;
         }
 
-        $description = $seo?->description ?? $this->getModelDescription($model);
-        $keywords = $seo?->keywords ?? config('seo.keywords');
-        $author = $seo?->author ?? config('seo.author');
-        $robots = $seo?->robots ?? config('seo.robots');
+        /** @var Seo|null $seo */
+        $seo = $model->seo;
+
+        $description = $this->normalizeDescription(
+            $seo?->description ?? $this->getModelDescription($model)
+        );
+
+        $canonical = $this->getCanonicalUrl($model);
         $image = $seo?->image;
 
         return collect([
-            'description' => e($description),
-            'keywords' => e($keywords),
-            'author' => e($author),
-            'robots' => e($robots),
-            'image' => e($image),
-            'canonical' => match (true) {
-                $model instanceof Page => e(route('pages.show', $model->slug)),
-                $model instanceof Article => e(route('articles.show', $model->slug)),
-                $model instanceof Event => e(route('events.show', $model->slug)),
-            },
+            'description' => $description,
+            'keywords' => $seo?->keywords ?? config('seo.keywords'),
+            'author' => $seo?->author ?? config('seo.author'),
+            'robots' => $seo?->robots ?? config('seo.robots'),
+            'image' => $image,
+            'canonical' => $canonical,
+
             'og' => [
-                'title' => e($model->title),
-                'description' => e($description),
-                'url' => match (true) {
-                    $model instanceof Page => e(route('pages.show', $model->slug)),
-                    $model instanceof Article => e(route('articles.show', $model->slug)),
-                    $model instanceof Event => e(route('events.show', $model->slug)),
-                },
-                'image' => e($image),
+                'title' => $model->title,
+                'description' => $description,
+                'url' => $canonical,
+                'image' => $image,
                 'type' => 'website',
-                'site_name' => e(config('app.name')),
-                'locale' => e(config('app.faker_locale')),
+                'site_name' => config('app.name'),
+                'locale' => config('app.locale'),
             ],
         ]);
     }
 
+    private function getCanonicalUrl(Page|Article|Event $model): string
+    {
+        return match (true) {
+            $model instanceof Page => route('pages.show', $model),
+            $model instanceof Article => route('articles.show', $model),
+            $model instanceof Event => route('events.show', $model),
+        };
+    }
+
     private function getModelDescription(Page|Article|Event $model): string
     {
-        return strip_tags((string) match (true) {
+        $content = match (true) {
             $model instanceof Event => $model->description,
             default => $model->content,
-        });
+        };
+
+        return $this->normalizeDescription((string) $content);
+    }
+
+    private function normalizeDescription(?string $description): string
+    {
+        return Str::of((string) $description)
+            ->stripTags()
+            ->pipe(fn (Stringable $value): string => html_entity_decode(
+                $value->toString(),
+                ENT_QUOTES | ENT_HTML5,
+                'UTF-8',
+            ))
+            ->squish()
+            ->limit(160, '')
+            ->toString();
     }
 
     public function getSeoForReviews()

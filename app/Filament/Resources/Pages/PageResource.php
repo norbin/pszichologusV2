@@ -8,6 +8,7 @@ use App\Filament\Resources\Pages\Pages\ListPages;
 use App\Filament\Resources\Pages\Pages\ViewPage;
 use App\Filament\Resources\Pages\RelationManagers\ImagesRelationManager;
 use App\Filament\Resources\Pages\RelationManagers\LinksRelationManager;
+use App\Filament\Resources\Pages\RelationManagers\SeoRelationManager;
 use App\Filament\Resources\Pages\Schemas\PageForm;
 use App\Filament\Resources\Pages\Schemas\PageInfolist;
 use App\Filament\Resources\Pages\Tables\PagesTable;
@@ -46,6 +47,7 @@ class PageResource extends Resource
         return [
             ImagesRelationManager::class,
             LinksRelationManager::class,
+            SeoRelationManager::class,
         ];
     }
 

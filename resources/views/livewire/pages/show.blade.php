@@ -12,6 +12,8 @@
     @php
         $image = $page->images->first();
         $link = $page->links->first();
+        $pageLinkUrl = $page->link ?? $link?->url;
+        $pageLinkLabel = $link?->name ?: $pageLinkUrl;
     @endphp
 
     <x-public-page :title="$page->title">
@@ -26,10 +28,10 @@
                 {!! $page->content !!}
             </x-typography>
 
-            @if($link)
+            @if($pageLinkUrl)
                 <div class="mt-10 border-t border-gray-200 pt-6 dark:border-gray-700">
-                    <a href="{{ $link->url }}" class="inline-flex items-center text-sm font-semibold text-teal-700 hover:text-teal-900 dark:text-teal-300 dark:hover:text-teal-100">
-                        {{ $link->name }}
+                    <a href="{{ $pageLinkUrl }}" class="inline-flex items-center text-sm font-semibold text-teal-700 hover:text-teal-900 dark:text-teal-300 dark:hover:text-teal-100">
+                        {{ $pageLinkLabel }}
                     </a>
                 </div>
             @endif
