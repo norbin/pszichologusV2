@@ -16,6 +16,8 @@ class Show extends Component
 
     public function render()
     {
+        abort_unless($this->article->published, 404);
+
         return view('livewire.articles.show')
             ->with(['article' => $this->article])
             ->layout('layouts.visitor');

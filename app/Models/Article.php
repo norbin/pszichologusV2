@@ -20,6 +20,7 @@ class Article extends Model implements Sitemapable
         'user_id',
         'title',
         'content',
+        'link',
         'published',
     ];
 

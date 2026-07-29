@@ -8,6 +8,7 @@ use App\Filament\Resources\Articles\Pages\ListArticles;
 use App\Filament\Resources\Articles\Pages\ViewArticle;
 use App\Filament\Resources\Articles\RelationManagers\ImagesRelationManager;
 use App\Filament\Resources\Articles\RelationManagers\LinksRelationManager;
+use App\Filament\Resources\Articles\RelationManagers\SeoRelationManager;
 use App\Filament\Resources\Articles\Schemas\ArticleForm;
 use App\Filament\Resources\Articles\Schemas\ArticleInfolist;
 use App\Filament\Resources\Articles\Tables\ArticlesTable;
@@ -56,6 +57,7 @@ class ArticleResource extends Resource
         return [
             ImagesRelationManager::class,
             LinksRelationManager::class,
+            SeoRelationManager::class,
         ];
     }
 
