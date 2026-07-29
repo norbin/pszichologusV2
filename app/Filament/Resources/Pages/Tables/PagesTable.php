@@ -48,6 +48,9 @@ class PagesTable
                 IconColumn::make('published')
                     ->label(__('Published'))
                     ->boolean(),
+                TextColumn::make('links')
+                    ->label(__('Links'))
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
