@@ -2,19 +2,10 @@
 
 namespace Database\Factories;
 
-use App\Models\Seo;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends Factory<Seo>
- */
 class SeoFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
@@ -29,7 +20,7 @@ class SeoFactory extends Factory
         ];
     }
 
-    public function forSeoable($seoable)
+    public function forSeoable($seoable): SeoFactory
     {
         return $this->state([
             'seoable_type' => get_class($seoable),
