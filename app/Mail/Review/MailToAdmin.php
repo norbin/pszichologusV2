@@ -2,6 +2,7 @@
 
 namespace App\Mail\Review;
 
+use App\Models\Review;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -12,15 +13,7 @@ class MailToAdmin extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $event;
-
-    /**
-     * Create a new message instance.
-     */
-    public function __construct($event)
-    {
-        $this->event = $event;
-    }
+    public function __construct(public Review $review) {}
 
     /**
      * Get the message envelope.
@@ -29,7 +22,7 @@ class MailToAdmin extends Mailable
     {
         return new Envelope(
             from: config('mail.from.address'),
-            subject: __('User created review'),
+            subject: __('User created a review'),
         );
     }
 
@@ -40,16 +33,9 @@ class MailToAdmin extends Mailable
     {
         return new Content(
             markdown: 'emails.review.admin',
+            with: [
+                'review' => $this->review,
+            ],
         );
-    }
-
-    /**
-     * Get the attachments for the message.
-     *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
-     */
-    public function attachments(): array
-    {
-        return [];
     }
 }

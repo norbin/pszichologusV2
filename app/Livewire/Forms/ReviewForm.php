@@ -41,7 +41,7 @@ class ReviewForm extends Form
         ]);
     }
 
-    public function store_image(Review $review)
+    public function storeImage(Review $review)
     {
         if ($this->image) {
 

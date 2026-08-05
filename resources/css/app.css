@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 [x-cloak] {
-    display: none;
+    display: none !important;
 }
 .fi-theme-switcher-btn:has(span) {
     width: auto;

@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('anonymous_name')->nullable();
             $table->longText('content');
             $table->tinyInteger('rating')->unsigned()->default(5);
+            $table->boolean('published')->default(true);
             $table->timestamps();
         });
     }

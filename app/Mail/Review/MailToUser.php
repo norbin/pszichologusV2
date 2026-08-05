@@ -2,6 +2,7 @@
 
 namespace App\Mail\Review;
 
+use App\Models\Review;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -12,15 +13,7 @@ class MailToUser extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $event;
-
-    /**
-     * Create a new message instance.
-     */
-    public function __construct($event)
-    {
-        $this->event = $event;
-    }
+    public function __construct(public Review $review) {}
 
     /**
      * Get the message envelope.
@@ -40,16 +33,10 @@ class MailToUser extends Mailable
     {
         return new Content(
             markdown: 'emails.review.user',
+            /*
+            with: [
+                'review' => $this->review,
+            ], */
         );
-    }
-
-    /**
-     * Get the attachments for the message.
-     *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
-     */
-    public function attachments(): array
-    {
-        return [];
     }
 }

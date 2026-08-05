@@ -1,8 +1,8 @@
-@component('mail::message')
-    {{ __('Dear :name!', ['name' => $event->user->name]) }}
+<x-mail::message>
+    # {{ __('Dear :name!', ['name' => $review->user->name]) }}
 
     {{ __('Thanks so much for your review.') }}
 
-    {{ __('Best Regards:') }}<br>
+    {{ __('Best Regards:') }}
     {{ __('Gáti Szilvia') }}
-@endcomponent
+</x-mail::message>>

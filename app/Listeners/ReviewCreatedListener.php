@@ -3,25 +3,24 @@
 namespace App\Listeners;
 
 use App\Events\ReviewCreated;
-use App\Jobs\Review\Admin;
-use App\Jobs\Review\User;
+use App\Jobs\Review\NotifyAdminAboutReview;
+use App\Jobs\Review\NotifyUserAboutReview;
+use Illuminate\Support\Facades\Log;
 
 class ReviewCreatedListener
 {
-    /**
-     * Create the event listener.
-     */
-    public function __construct()
-    {
-        //
-    }
-
     /**
      * Handle the event.
      */
     public function handle(ReviewCreated $event): void
     {
-        Admin::dispatch($event);
-        User::dispatch($event);
+
+        Log::info('Review Created event received', [
+            'review_id' => $event->review->id,
+            'user_id' => $event->user->id]
+        );
+
+        NotifyAdminAboutReview::dispatch($event->review)->afterCommit();
+        NotifyUserAboutReview::dispatch($event->review)->afterCommit();
     }
 }

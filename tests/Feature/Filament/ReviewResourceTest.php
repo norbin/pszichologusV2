@@ -32,10 +32,17 @@ class ReviewResourceTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()
-            ->for(Role::factory()->admin())
-            ->create();
+        $this->admin = User::factory()->create([
+            'name' => 'admin',
+            'email' => 'admin@example.com',
+        ]);
 
+        $adminRole = Role::firstOrCreate([
+            'name' => 'admin',
+            'guard_name' => 'web',
+        ]);
+
+        $this->admin->assignRole($adminRole);
         $this->actingAs($this->admin);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
     }

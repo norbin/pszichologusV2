@@ -1,126 +1,97 @@
-<div class="dark:bg-gray-800 dark:text-white">
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight dark:text-white">
-            {{ __('Create Review') }}
-        </h2>
+<div>
+    <x-slot name="title">
+        {{ __('Create Review') }}
     </x-slot>
-    <form wire:submit.prevent="store">
-        <!-- Content -->
-        <div>
-            <x-label for="content" value="{{ __('Content') }}" class="py-3" />
-            <x-textarea wire:model="form.content" />
-            <x-input-error for="form.content" class="mt-2" />
-        </div>
-        <!-- is_anonymous -->
-        <div class="pb-1.5">
-            <x-label for="is_anonymous" value="{{ __('Anonymousity') }}" class="py-3"/>
-            <x-checkbox id="is_anonymous" wire:model.live="form.is_anonymous"/>
-            <x-input-error for="form.is_anonymous" class="mt-2"/>
-        </div>
-        @if($form->is_anonymous)
-            <!-- Anonymous Name -->
-            <div class="">
-                <x-label for="anonymous_name" value="{{ __('Anonymous Name') }}" class="py-3" />
-                <x-input class="w-full" id="anonymous_name" type="text" wire:model="form.anonymous_name" />
-                <x-input-error for="form.anonymous_name" class="mt-2" />
-            </div>
-        @endif
 
-        <div class="my-6 border-t border-gray-300 dark:border-gray-700"></div>
+    <x-public-page
+        :eyebrow="__('Reviews')"
+        :title="__('Create Review')"
+        :description="__('Share your experience and help future clients understand what working together is like.')"
+    >
+        <form wire:submit="store" class="mx-auto max-w-3xl space-y-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+            <x-form-field for="review-content" :label="__('Review')" error="form.content">
+                <x-trix-editor id="review-content" model="form.content" />
+            </x-form-field>
 
-        <!-- Image -->
-        <div class="">
-            @if (isset($form->image))
-                <img src="{{ $form->image->temporaryUrl() }}" alt="Uploaded image preview">
-            @endif
-            <x-label for="image" value="{{ __('Image') }}"/>
-            <input type="file" id="image" class="" wire:model.live="form.image" />
-            <x-input-error for="form.image" class="mt-2"/>
-        </div>
+            <x-form-field for="rating" :label="__('Rating')" error="form.rating">
+                <div class="flex items-center gap-2 pt-3">
+                    @foreach (range(1, 5) as $rating)
+                        <label
+                            for="rating-{{ $rating }}"
+                            class="group rounded-full p-2 transition hover:bg-yellow-100 focus-within:bg-yellow-100 dark:hover:bg-yellow-900/30 dark:focus-within:bg-yellow-900/30"
+                        >
+                            <input
+                                type="radio"
+                                name="rating"
+                                value="{{ $rating }}"
+                                id="rating-{{ $rating }}"
+                                wire:model.live="form.rating"
+                                class="sr-only"
+                            />
 
-        <div class="my-6 border-t border-gray-300 dark:border-gray-700"></div>
-
-
-        <div class="flex items-center space-x-2 pt-3">
-            <!-- Rating -->
-            <label for="rating-1" class="group p-2 hover:bg-yellow-100 rounded-full">
-                <input type="radio" name="rating" value="1" id="rating-1" wire:model.live="form.rating" class="rating-input hidden" />
-                @if($form->rating >= 1)
-                    <x-star-yellow />
-                @else
-                    <x-star />
-                @endif
-            </label>
-            <label for="rating-2" class="group p-2 hover:bg-yellow-100 rounded-full">
-                <input type="radio" name="rating" value="2" id="rating-2" wire:model.live="form.rating" class="rating-input hidden" />
-                @if($form->rating >= 2)
-                    <x-star-yellow />
-                @else
-                    <x-star />
-                @endif
-            </label>
-            <label for="rating-3" class="group p-2 hover:bg-yellow-100 rounded-full">
-                <input type="radio" name="rating" value="3" id="rating-3" wire:model.live="form.rating" class="rating-input hidden" />
-                @if($form->rating >= 3)
-                    <x-star-yellow />
-                @else
-                    <x-star />
-                @endif
-            </label>
-            <label for="rating-4" class="group p-2 hover:bg-yellow-100 rounded-full">
-                <input type="radio" name="rating" value="4" id="rating-4" wire:model.live="form.rating" class="rating-input hidden" />
-                @if($form->rating >= 4)
-                    <x-star-yellow />
-                @else
-                    <x-star />
-                @endif
-            </label>
-            <label for="rating-5" class="group p-2 hover:bg-yellow-100 rounded-full">
-                <input type="radio" name="rating" value="5" id="rating-5" wire:model.live="form.rating" class="rating-input hidden" />
-                @if($form->rating >= 5)
-                    <x-star-yellow />
-                @else
-                    <x-star />
-                @endif
-            </label>
-        </div>
-
-        <div class="my-6 border-t border-gray-300 dark:border-gray-700"></div>
-
-        <div class="pt-5">
-            <x-button>
-                <div wire:loading class="pr-1">
-                    <x-icons.spin />
+                            @if($form->rating >= $rating)
+                                <x-star-yellow />
+                            @else
+                                <x-star />
+                            @endif
+                        </label>
+                    @endforeach
                 </div>
-                {{ __('Send') }}
-            </x-button>
-        </div>
-    </form>
-    @push('trix-script')
-        <script>
-            document.addEventListener("trix-change", function(event) {
-            @this.set('form.content', event.target.value);
-            });
+            </x-form-field>
 
-            // Prevent new lines from being automatically treated as list items
-            document.addEventListener("keydown", function(event) {
-                if (event.key === "Enter" && event.target.tagName.toLowerCase() === "trix-editor") {
-                    // If it's the Enter key, prevent the default behavior
-                    let editor = event.target;
-                    let selection = editor.editor.getSelectedRange();
-                    let currentElement = editor.editor.getSelectedElement();
-                    // Check if the selection is inside a list (<ul> or <ol>)
-                    if (currentElement && (currentElement.tagName === "UL" || currentElement.tagName === "OL")) {
-                        // Allow Enter to create a new list item if inside a list
-                        return;
-                    }
-                    if (selection[0] === selection[1] && event.target.innerHTML.indexOf("<ul>") === -1) {
-                        // Allow the Enter key press for non-list content
-                        return;
-                    }
-                    event.preventDefault();
-                }
-            });
-        </script>
-    @endpush
+            <div x-data="{ isAnonymous: @entangle('form.is_anonymous') }">
+                <label class="flex items-center gap-3">
+                    <x-checkbox
+                        id="is_anonymous"
+                        wire:model="form.is_anonymous"
+                        x-model="isAnonymous"
+                    />
+
+                    <span class="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                        {{ __('Post anonymously') }}
+                    </span>
+                </label>
+
+                <div
+                    x-show="!isAnonymous"
+                    x-transition
+                    x-cloak
+                >
+                    <x-form-field
+                        for="anonymous_name"
+                        :label="__('Display name')"
+                        error="form.anonymous_name"
+                    >
+                        <x-input
+                            wire:model="form.anonymous_name"
+                            id="anonymous_name"
+                            class="w-full"
+                        />
+                    </x-form-field>
+                </div>
+            </div>
+
+            <x-form-field for="image" :label="__('Image')" error="form.image">
+                <x-input wire:model="form.image" id="image" type="file" class="w-full" accept="image/*" />
+            </x-form-field>
+
+            <div class="flex items-center justify-end gap-3">
+                <a href="{{ route('reviews') }}" class="text-sm font-semibold text-gray-600 transition hover:text-gray-950 dark:text-gray-300 dark:hover:text-white">
+                    {{ __('Cancel') }}
+                </a>
+
+                <button
+                    class="inline-flex items-center justify-center gap-2 rounded-md bg-gray-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70 dark:bg-white dark:text-gray-950 dark:hover:bg-teal-100 dark:focus:ring-offset-gray-900"
+                    type="submit"
+                    wire:loading.attr="disabled"
+                    wire:target="store,form.image"
+                >
+                    <span wire:loading wire:target="store,form.image">
+                        <x-icons.spin />
+                    </span>
+                    {{ __('Send Review') }}
+                </button>
+            </div>
+        </form>
+    </x-public-page>
 </div>
