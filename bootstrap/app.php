@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureModelPublished;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,8 +13,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->redirectGuestsTo(fn (): string => filament()->getPanel('account')->getLoginUrl());
+        $middleware->redirectUsersTo('/');
+
         $middleware->alias([
-            'published' => \App\Http\Middleware\EnsureModelPublished::class,
+            'published' => EnsureModelPublished::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

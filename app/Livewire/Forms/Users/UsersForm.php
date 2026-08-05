@@ -12,22 +12,20 @@ class UsersForm extends Form
     #[Validate('required|exists:roles,id')]
     public $role;
 
-    public function update($userId)
+    public function update($userId): ?string
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = User::findOrFail($userId);
 
-        /** @var \App\Models\Role $roleModel */
+        /** @var Role $roleModel */
         $roleModel = Role::findOrFail($this->role);
 
-        $user->assignRole($roleModel);
+        $user->syncRoles([$roleModel]);
 
-        if ($user->role instanceof Role) {
-            return $user->role->name;
-        }
+        return $roleModel->name;
     }
 
-    public function destroy($user)
+    public function destroy(User $user): void
     {
         $user->delete();
     }

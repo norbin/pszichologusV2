@@ -9,8 +9,8 @@
         <form wire:submit.prevent="update({{ $user->id }})">
             <div class="flex flex-row">
                 <select id="menus" wire:model="form.role" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm-text dark:bg-gray-900">
-                    <option value="">{{ $user->role->name }}</option> <!-- Default option -->
-                    @foreach($roles->filter(fn($role) => $role->id !== $user->role->id) as $role)
+                    <option value="">{{ $user->primaryRole()?->name ?? __('No role') }}</option>
+                    @foreach($roles->filter(fn($role) => $role->id !== $user->primaryRole()?->id) as $role)
                         <option value="{{ $role->id }}">{{ $role->name }}</option>
                     @endforeach
                 </select>

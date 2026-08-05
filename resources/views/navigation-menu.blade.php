@@ -109,9 +109,9 @@
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
             @if(\Illuminate\Support\Facades\Auth::check())
-                <x-responsive-nav-link href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <x-nav-link href="{{ route('filament.admin.pages.dashboard') }}" :active="request()->routeIs('filament.admin.pages.dashboard')">
                     {{ __('Dashboard') }}
-                </x-responsive-nav-link>
+                </x-nav-link>
             @endif
             @foreach($navigationMenus as $menu)
                 <x-responsive-nav-link href="{{ url($menu->uri) }}" :active="request()->is(ltrim($menu->uri, '/'))">

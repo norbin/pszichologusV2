@@ -4,31 +4,25 @@ namespace App\Models;
 
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Fortify\TwoFactorAuthenticatable;
-use Laravel\Jetstream\HasProfilePhoto;
-use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
 
 /**
  * @property-read string $profile_photo_url
  */
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
-    use HasApiTokens;
     use HasFactory;
-    use HasProfilePhoto {
-        HasProfilePhoto::profilePhotoUrl as getPhotoUrl;
-    }
+    use HasRoles;
     use Notifiable;
     use SoftDeletes;
-    use TwoFactorAuthenticatable;
 
     /**
      * The attributes that are mass assignable.
@@ -39,7 +33,7 @@ class User extends Authenticatable implements FilamentUser
         'name',
         'email',
         'password',
-        'role_id',
+        'profile_photo_path',
     ];
 
     /**
@@ -50,8 +44,6 @@ class User extends Authenticatable implements FilamentUser
     protected $hidden = [
         'password',
         'remember_token',
-        'two_factor_recovery_codes',
-        'two_factor_secret',
     ];
 
     /**
@@ -72,6 +64,7 @@ class User extends Authenticatable implements FilamentUser
     {
         return [
             'email_verified_at' => 'datetime',
+            'password' => 'hashed',
         ];
     }
 
@@ -82,12 +75,7 @@ class User extends Authenticatable implements FilamentUser
     {
         return filter_var($this->profile_photo_path, FILTER_VALIDATE_URL)
             ? Attribute::get(fn () => $this->profile_photo_path)
-            : $this->getPhotoUrl();
-    }
-
-    public function role(): BelongsTo
-    {
-        return $this->belongsTo(Role::class);
+            : Attribute::get(fn () => 'https://ui-avatars.com/api/?name='.urlencode($this->name).'&color=7F9CF5&background=EBF4FF');
     }
 
     public function pages(): HasMany
@@ -98,16 +86,6 @@ class User extends Authenticatable implements FilamentUser
     public function articles(): HasMany
     {
         return $this->hasMany(Article::class);
-    }
-
-    public function connectedAccounts(): HasMany
-    {
-        return $this->hasMany(ConnectedAccount::class);
-    }
-
-    public function ownsConnectedAccount(ConnectedAccount $connectedAccount): bool
-    {
-        return $this->id === $connectedAccount->user_id;
     }
 
     public function reviews(): HasMany
@@ -162,38 +140,42 @@ class User extends Authenticatable implements FilamentUser
         });
     }
 
-    public function assignRole(Role $role): self
+    public function primaryRole(): ?Role
     {
-        $this->role()->associate($role);
-        $this->save();
+        /** @var ?Role $role */
+        $role = $this->roles()->first();
 
-        return $this;
+        return $role;
     }
 
     public function isAdmin(): bool
     {
-        return $this->role()->where('name', 'admin')->exists();
+        return $this->hasRole('admin');
     }
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $panel->getId() === 'admin' && $this->isAdmin();
+        return match ($panel->getId()) {
+            'admin' => $this->isAdmin(),
+            'account' => true,
+            default => false,
+        };
     }
 
     public function scopeAdmins($query): Builder
     {
-        return $query->whereHas('role', function (Builder $query) {
+        return $query->whereHas('roles', function (Builder $query): Builder {
             return $query->where('name', 'admin');
         });
     }
 
     public function isEditor(): bool
     {
-        return $this->role()->whereIn('name', ['admin', 'editor'])->exists();
+        return $this->hasRole('admin');
     }
 
     public function isUser(): bool
     {
-        return $this->role()->whereIn('name', ['admin', 'editor', 'user'])->exists();
+        return $this->hasAnyRole(['admin', 'user']);
     }
 }

@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\Role;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Model>
+ * @extends Factory<Role>
  */
 class RoleFactory extends Factory
 {
@@ -16,41 +17,23 @@ class RoleFactory extends Factory
      */
     public function definition(): array
     {
-        $roles = [
-            ['name' => 'admin', 'description' => 'Administrator with full access'],
-            ['name' => 'editor', 'description' => 'Editor with limited content control'],
-            ['name' => 'user', 'description' => 'Regular user with basic access'],
-        ];
-
-        $selected = $this->faker->randomElement($roles);
-
         return [
-            'name' => $selected['name'],
-            'description' => $selected['description'],
+            'name' => fake()->unique()->word(),
+            'guard_name' => 'web',
         ];
     }
 
-    public function admin()
+    public function admin(): static
     {
-        return $this->state([
+        return $this->state(fn (array $attributes): array => [
             'name' => 'admin',
-            'description' => 'Administrator with full access',
         ]);
     }
 
-    public function editor()
+    public function user(): static
     {
-        return $this->state([
-            'name' => 'editor',
-            'description' => 'Editor with limited content control',
-        ]);
-    }
-
-    public function user()
-    {
-        return $this->state([
+        return $this->state(fn (array $attributes): array => [
             'name' => 'user',
-            'description' => 'Regular user with basic access',
         ]);
     }
 }
