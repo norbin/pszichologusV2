@@ -12,7 +12,7 @@
     <x-public-page
         :eyebrow="__('Articles')"
         :title="__('Articles')"
-        :description="__('Thoughts and practical guidance for self-knowledge, relationships, and emotional balance.')"
+        :description="__('Thoughts and practical guidance for self-knowledge.')"
     >
         <div class="grid gap-6 md:grid-cols-2">
             @forelse($articles as $article)
