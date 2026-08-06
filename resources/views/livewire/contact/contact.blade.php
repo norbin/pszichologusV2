@@ -4,12 +4,18 @@
     </x-slot>
 
     <x-public-page
-        :eyebrow="__('Contact')"
         :title="__('Contact')"
         :description="__('Send a message or find the current consultation times, prices, and location.')"
     >
         <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <form wire:submit="save" class="space-y-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+                <input
+                    type="text"
+                    wire:model="website"
+                    class="hidden"
+                    tabindex="-1"
+                    autocomplete="off"
+                />
                 <x-form-field for="name" :label="__('Name')" error="form.name">
                     <x-input wire:model="form.name" id="name" class="w-full" autocomplete="name" />
                 </x-form-field>
@@ -37,18 +43,18 @@
 
             <aside class="space-y-6">
                 <section class="rounded-lg border border-gray-200 bg-gray-50 p-6 dark:border-gray-700 dark:bg-gray-900">
-                    <h2 class="text-lg font-semibold text-gray-950 dark:text-white">Rendelés</h2>
+                    <h2 class="text-lg font-semibold text-gray-950 dark:text-white">{{ __('Consultation hours') }}</h2>
                     <dl class="mt-4 space-y-3 text-sm text-gray-600 dark:text-gray-300">
                         <div class="flex justify-between gap-4">
-                            <dt>Kedd</dt>
+                            <dt>{{ __('Tuesday') }}</dt>
                             <dd class="font-medium text-gray-950 dark:text-white">10:00 - 20:00</dd>
                         </div>
                         <div class="flex justify-between gap-4">
-                            <dt>Szerda</dt>
+                            <dt>{{ __('Wednesday') }}</dt>
                             <dd class="font-medium text-gray-950 dark:text-white">10:00 - 14:00</dd>
                         </div>
                         <div class="flex justify-between gap-4">
-                            <dt>Csütörtök</dt>
+                            <dt>{{ __('Thursday') }}</dt>
                             <dd class="font-medium text-gray-950 dark:text-white">10:00 - 20:00</dd>
                         </div>
                     </dl>
@@ -57,10 +63,11 @@
                 <section class="rounded-lg border border-gray-200 bg-gray-50 p-6 dark:border-gray-700 dark:bg-gray-900">
                     <h2 class="text-lg font-semibold text-gray-950 dark:text-white">Árak</h2>
                     <ul class="mt-4 space-y-3 text-sm leading-6 text-gray-600 dark:text-gray-300">
-                        <li>Egyéni tanácsadás: 21 000 Ft/50 perc</li>
-                        <li>Egyéni családállítás: 25 000 Ft/1,5 óra</li>
-                        <li>Családállítás: 20 000 Ft</li>
-                        <li>Segítői részvétel: 8000 Ft</li>
+                        @foreach ($serviceCosts as $serviceCost)
+                            <li wire:key="service-cost-{{ $serviceCost->id }}">
+                                {{ $serviceCost->name }}: {{ $serviceCost->formatted_price }}
+                            </li>
+                        @endforeach
                         <li>Online tanácsadás is elérhető</li>
                     </ul>
                 </section>

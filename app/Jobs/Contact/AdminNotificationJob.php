@@ -2,8 +2,10 @@
 
 namespace App\Jobs\Contact;
 
-use App\Mail\Contact\ToAdmin;
+use App\Mail\Contact\MailToAdmin;
+use App\Models\Contact;
 use App\Models\User;
+use Exception;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
@@ -13,20 +15,15 @@ class AdminNotificationJob implements ShouldQueue
 {
     use Queueable;
 
-    protected $customer;
+    public function __construct(public Contact $contact) {}
 
-    public function __construct($customer)
-    {
-        $this->customer = $customer;
-    }
-
-    public function handle()
+    public function handle(): void
     {
         foreach (User::admins()->get() as $admin) {
             try {
-                Mail::to($admin)->send(new ToAdmin($this->customer));
-                Log::info('Notice email sent to admin: '.$admin.' about customer email from: '.$this->customer->email);
-            } catch (\Exception $e) {
+                Mail::to($admin)->send(new MailToAdmin($this->contact));
+                Log::info('Notice email sent to admin: '.$admin.' about contact email from: '.$this->contact->email);
+            } catch (Exception $e) {
                 Log::error('Error sending email to admin: '.$admin.' - '.$e->getMessage());
             }
         }

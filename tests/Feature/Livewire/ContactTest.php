@@ -6,10 +6,12 @@ use App\Events\ContactMessages;
 use App\Jobs\Contact\CustomerSubmittedJob;
 use App\Listeners\ContactMessagesListener;
 use App\Livewire\Contact\Contact;
-use App\Mail\Contact\Submitted;
-use App\Mail\Contact\ToAdmin;
+use App\Mail\Contact\MailToAdmin;
+use App\Mail\Contact\MailToUser;
 use App\Models\Role;
+use App\Models\ServiceCost;
 use App\Models\User;
+use Database\Seeders\ServiceCostSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Support\Facades\Event;
@@ -28,6 +30,22 @@ class ContactTest extends TestCase
     {
         Livewire::test(Contact::class)
             ->assertStatus(200);
+    }
+
+    #[Test]
+    public function renders_seeded_service_costs(): void
+    {
+        $this->seed(ServiceCostSeeder::class);
+        $this->seed(ServiceCostSeeder::class);
+
+        Livewire::test(Contact::class)
+            ->assertSee('Egyéni tanácsadás (50 perc)')
+            ->assertSee('Egyéni családállítás (1,5 óra)')
+            ->assertSee('Családállítás')
+            ->assertSee('Segítői részvétel')
+            ->assertSee('Online tanácsadás is elérhető');
+
+        $this->assertSame(4, ServiceCost::query()->count());
     }
 
     #[Test]
@@ -51,7 +69,6 @@ class ContactTest extends TestCase
     #[Test]
     public function test_event_is_dispatched_when_contact_form_is_submitted()
     {
-
         Event::fake();
 
         Livewire::test(Contact::class)
@@ -61,7 +78,7 @@ class ContactTest extends TestCase
             ->call('save');
 
         Event::assertDispatched(ContactMessages::class, function ($event) {
-            return $event->customer->name === 'John Doe' && $event->customer->email === 'john@doe.com';
+            return $event->contact->name === 'John Doe' && $event->contact->email === 'john@doe.com';
         });
     }
 
@@ -86,7 +103,8 @@ class ContactTest extends TestCase
     {
         Mail::fake();
         $role = Role::factory()->admin()->create();
-        $user = User::factory()->create(['role_id' => $role->id]);
+        $user = User::factory()->create();
+        $user->assignRole($role);
         $this->actingAs($user);
         $customer = \App\Models\Contact::factory()->create(['email' => 'john@doe.com']);
         $event = new ContactMessages($customer);
@@ -95,8 +113,8 @@ class ContactTest extends TestCase
         $listener->handle($event);
 
         // Assert that the email was sent
-        Mail::assertSent(Submitted::class);
-        Mail::assertSent(ToAdmin::class);
+        Mail::assertSent(MailToUser::class);
+        Mail::assertSent(MailToAdmin::class);
     }
 
     #[Test]
