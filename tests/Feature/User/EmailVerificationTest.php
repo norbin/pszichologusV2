@@ -49,7 +49,7 @@ class EmailVerificationTest extends TestCase
             ->assertRedirect(route('filament.account.auth.email-verification.prompt'));
 
         $this->actingAs($user)
-            ->get(route('events.subscribed'))
+            ->get(route('programs.subscribed'))
             ->assertRedirect(route('filament.account.auth.email-verification.prompt'));
     }
 
@@ -63,7 +63,7 @@ class EmailVerificationTest extends TestCase
             ->assertOk();
 
         $this->actingAs($user)
-            ->get(route('events.subscribed'))
+            ->get(route('programs.subscribed'))
             ->assertOk();
     }
 }

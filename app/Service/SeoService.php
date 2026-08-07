@@ -3,8 +3,8 @@
 namespace App\Service;
 
 use App\Models\Article;
-use App\Models\Event;
 use App\Models\Page;
+use App\Models\Program;
 use App\Models\Seo;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -16,7 +16,7 @@ class SeoService
 {
     public function getSeoData(Model $model): Collection
     {
-        if ($model instanceof Page || $model instanceof Article || $model instanceof Event) {
+        if ($model instanceof Page || $model instanceof Article || $model instanceof Program) {
             /** @var Seo $seo */
             $seo = $model->seo;
         } else {
@@ -53,19 +53,19 @@ class SeoService
         ]);
     }
 
-    private function getCanonicalUrl(Page|Article|Event $model): string
+    private function getCanonicalUrl(Page|Article|Program $model): string
     {
         return match (true) {
             $model instanceof Page => route('pages.show', $model),
             $model instanceof Article => route('articles.show', $model),
-            $model instanceof Event => route('events.show', $model),
+            $model instanceof Program => route('programs.show', $model),
         };
     }
 
-    private function getModelDescription(Page|Article|Event $model): string
+    private function getModelDescription(Page|Article|Program $model): string
     {
         $content = match (true) {
-            $model instanceof Event => $model->description,
+            $model instanceof Program => $model->description,
             default => $model->content,
         };
 
@@ -100,6 +100,27 @@ class SeoService
                 'description' => e(config('seo.reviews.description')),
                 'url' => e(config('app.url').'/reviews'),
                 'image' => e(config('seo.reviews.image')),
+                'type' => 'website',
+                'site_name' => e(config('app.name')),
+                'locale' => e(config('app.faker_locale')),
+            ],
+        ]);
+    }
+
+    public function getSeoForPrograms()
+    {
+        return collect([
+            'description' => e(config('seo.programs.description')),
+            'keywords' => e(config('seo.keywords')),
+            'author' => e(config('seo.author')),
+            'robots' => e(config('seo.robots')),
+            'image' => e(config('seo.programs.image')),
+            'canonical' => e(config('app.url').'/programs'),
+            'og' => [
+                'title' => e(config('seo.programs.title')),
+                'description' => e(config('seo.programs.description')),
+                'url' => e(config('app.url').'/programs'),
+                'image' => e(config('seo.programs.image')),
                 'type' => 'website',
                 'site_name' => e(config('app.name')),
                 'locale' => e(config('app.faker_locale')),

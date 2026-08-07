@@ -93,9 +93,9 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this->hasMany(Review::class);
     }
 
-    public function events(): HasMany
+    public function programs(): HasMany
     {
-        return $this->hasMany(Event::class);
+        return $this->hasMany(Program::class);
     }
 
     public function subscriptions(): HasMany
@@ -103,25 +103,25 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this->hasMany(Subscription::class);
     }
 
-    public function subscribeEvent(Event $event): bool
+    public function subscribeProgram(Program $program): bool
     {
         // Check if the user is already subscribed
-        if ($this->subscriptions()->where('event_id', $event->id)->exists()) {
+        if ($this->subscriptions()->where('program_id', $program->id)->exists()) {
             return false; // Already subscribed
         }
 
         // Create a new subscription
         $this->subscriptions()->create([
             'user_id' => $this->id,
-            'event_id' => $event->id,
+            'program_id' => $program->id,
         ]);
 
         return true;
     }
 
-    public function unSubscribeEvent(Event $event): bool
+    public function unsubscribeProgram(Program $program): bool
     {
-        $subscription = $this->subscriptions()->where('event_id', $event->id)->first();
+        $subscription = $this->subscriptions()->where('program_id', $program->id)->first();
 
         if ($subscription) {
             $subscription->delete();
@@ -136,7 +136,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     {
         return $this->subscriptions->map(function ($subscription) {
             /** @var Subscription $subscription */
-            return $subscription->event;
+            return $subscription->program;
         });
     }
 

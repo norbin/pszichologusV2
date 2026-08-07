@@ -12,12 +12,12 @@ class Subscription extends Model
 
     protected $fillable = [
         'user_id',
-        'event_id',
+        'program_id',
     ];
 
-    public function event(): BelongsTo
+    public function program(): BelongsTo
     {
-        return $this->belongsTo(Event::class);
+        return $this->belongsTo(Program::class);
     }
 
     public function user(): BelongsTo

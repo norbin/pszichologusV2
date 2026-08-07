@@ -6,14 +6,11 @@ use App\Models\Image;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Http\UploadedFile;
 
-/**
- * @extends Factory<Image>
- */
 class ImageFactory extends Factory
 {
     protected $model = Image::class;
 
-    public function definition()
+    public function definition(): array
     {
         // Create a fake uploaded image
         $image = UploadedFile::fake()->image('test-image.jpg', 640, 480);

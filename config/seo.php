@@ -18,6 +18,11 @@ return [
     'robots' => 'max-snippet:-1,max-image-preview:large',
     'keywords' => 'Pszichológus, magánrendelés, pszichológia',
     'author' => 'Gáti Szilvia',
+    'programs' => [
+        'title' => 'Programs',
+        'description' => 'Családállítás és egyéb események, programok',
+        'image' => env('APP_URL').'/storage/reviews-images/review-google.jpeg',
+    ],
     'reviews' => [
         'title' => 'Reviews',
         'description' => 'Rólam mondták',
