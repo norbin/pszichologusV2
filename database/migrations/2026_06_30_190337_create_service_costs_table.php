@@ -11,8 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('homes', function (Blueprint $table) {
-            $table->string('url')->nullable()->after('description');
+        Schema::create('service_costs', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->unsignedInteger('price');
+            $table->timestamps();
         });
     }
 
@@ -21,8 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('homes', function (Blueprint $table) {
-            $table->dropColumn('url');
-        });
+        Schema::dropIfExists('service_costs');
     }
 };
