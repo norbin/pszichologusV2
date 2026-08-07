@@ -2,7 +2,9 @@
 
 namespace App\Jobs\Contact;
 
-use App\Mail\Contact\Submitted;
+use App\Mail\Contact\MailToUser;
+use App\Models\Contact;
+use Exception;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
@@ -12,23 +14,18 @@ class CustomerSubmittedJob implements ShouldQueue
 {
     use Queueable;
 
-    protected $customer;
+    public function __construct(public Contact $contact) {}
 
-    public function __construct($customer)
-    {
-        $this->customer = $customer;
-    }
-
-    public function handle()
+    public function handle(): void
     {
         try {
             // Send email to User
-            Mail::to($this->customer->email)
-                ->send(new Submitted($this->customer));
+            Mail::to($this->contact->email)
+                ->send(new MailToUser($this->contact));
 
-            Log::info('New customer email message from: '.$this->customer->email);
-        } catch (\Exception $e) {
-            Log::error('Error sending email to customer: '.$e->getMessage());
+            Log::info('New contact email message from: '.$this->contact->email);
+        } catch (Exception $e) {
+            Log::error('Error sending email to contact: '.$e->getMessage());
         }
 
     }
