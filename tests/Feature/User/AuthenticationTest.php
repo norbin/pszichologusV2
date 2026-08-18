@@ -73,7 +73,7 @@ class AuthenticationTest extends TestCase
         $loginUrl = route('filament.account.auth.login');
 
         $this->get('/review/create')->assertRedirect($loginUrl);
-        $this->get('/event/subscribed')->assertRedirect($loginUrl);
+        $this->get('/program/subscribed')->assertRedirect($loginUrl);
     }
 
     public function test_non_admin_users_cannot_access_the_admin_panel(): void
