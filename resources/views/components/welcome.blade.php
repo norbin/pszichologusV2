@@ -17,7 +17,7 @@
         <div class="flex items-center">
             <x-icons.newspaper />
             <h2 class="ms-3 text-xl font-semibold text-gray-900 dark:text-white">
-                <a href="{{ route('events.lives') }}">{{__('Events')}}</a>
+                <a href="{{ route('programs.index') }}">{{__('Programs')}}</a>
             </h2>
         </div>
 
@@ -26,8 +26,8 @@
         </p>
 
         <p class="mt-4 text-sm">
-            <a href="{{ route('events.lives') }}" class="inline-flex items-center font-semibold text-indigo-700 dark:text-indigo-300">
-                {{ __('Explore the live Events') }}
+            <a href="{{ route('programs.index') }}" class="inline-flex items-center font-semibold text-indigo-700 dark:text-indigo-300">
+                {{ __('Explore the live Programs') }}
 
                 <x-icons.link-arrow />
             </a>
