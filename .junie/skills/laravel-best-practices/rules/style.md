@@ -5,7 +5,7 @@
 | What | Convention | Good | Bad |
 |------|-----------|------|-----|
 | Controller | singular | `ArticleController` | `ArticlesController` |
-| Model | singular | `User` | `Users` |
+| Model | singular | `NotifyUserAboutReview` | `Users` |
 | Table | plural, snake_case | `article_comments` | `articleComments` |
 | Pivot table | singular alphabetical | `article_user` | `user_article` |
 | Column | snake_case, no model name | `meta_title` | `article_meta_title` |

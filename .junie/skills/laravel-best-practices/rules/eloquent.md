@@ -64,7 +64,7 @@ public function scopePublished(Builder $query): Builder
 }
 
 Post::published()->paginate(); // Explicit
-Post::paginate(); // Admin sees all
+Post::paginate(); // NotifyAdminAboutReview sees all
 ```
 
 ## Define Attribute Casts
