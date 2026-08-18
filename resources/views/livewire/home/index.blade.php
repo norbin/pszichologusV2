@@ -23,11 +23,20 @@
 
     @php
         $featureImages = [
-            'https://kovesdikrisztina.hu/wp-content/uploads/2023/05/Onismereti-csoport.png',
-            'https://kovesdikrisztina.hu/wp-content/uploads/2020/01/Keith-Wako.jpg',
+            $featureImageQuotes->get('primary_feature'),
+            $featureImageQuotes->get('secondary_feature'),
+            $featureImageQuotes->get('quote_background')
         ];
 
-        $homeImage = static function (?string $image, string $fallback): string {
+        $homeImage = static function (?App\Models\Home $home, ?string $fallback): ?string {
+            $relatedImage = $home?->images->first();
+
+            if ($relatedImage instanceof \App\Models\Image) {
+                return $relatedImage->url;
+            }
+
+            $image = $home?->image;
+
             if (blank($image)) {
                 return $fallback;
             }
@@ -41,11 +50,17 @@
 
         $primaryHome = $homes->first();
         $secondaryHome = $homes->get(1);
+        $primaryFeatureImageUrl = $featureImages[0]?->url;
+        $secondaryFeatureImageUrl = $featureImages[1]?->url;
+        $quoteFeatureImageUrl = $featureImages[2]?->url;
+        $primaryHomeImage = $homeImage($primaryHome, $featureImages[0]?->url);
+        $secondaryHomeImage = $homeImage($secondaryHome, $featureImages[1]?->url);
+        $quoteBackgroundImage = $featureImageQuotes->get('quote_background');
     @endphp
 
     <section
         class="relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden bg-gray-900 bg-cover bg-fixed bg-center px-6 py-24 text-center text-white"
-        style="background-image: linear-gradient(rgba(17, 24, 39, .18), rgba(17, 24, 39, .28)), url('https://kovesdikrisztina.hu/wp-content/uploads/2023/11/pexels-ben-mack-6775288.jpg')"
+        style="background-image: linear-gradient(rgba(17, 24, 39, .18), rgba(17, 24, 39, .28)) @if($primaryFeatureImageUrl), url('{{ $primaryFeatureImageUrl }}') @endif"
     >
         <div class="max-w-3xl" x-data="{ visible: false }" x-init="requestAnimationFrame(() => visible = true)">
             <p
@@ -64,13 +79,13 @@
                 class="mx-auto mt-6 max-w-2xl text-lg font-light leading-8 text-white/90 transition duration-1000"
                 x-bind:class="visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'"
             >
-                {{ __('Csendes, megtartó tér önismerethez, életvezetési elakadásokhoz és kapcsolati kérdésekhez.') }}
+                {{ $featureImages[0]?->alt }}
             </p>
             <div
                 class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row"
                 x-bind:class="visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'"
             >
-                <a href="{{ route('events.lives') }}" class="inline-flex min-w-44 justify-center border-2 border-[#00aaba] bg-[#00aaba] px-7 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#008f9d]">
+                <a href="{{ route('programs.index') }}" class="inline-flex min-w-44 justify-center border-2 border-[#00aaba] bg-[#00aaba] px-7 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#008f9d]">
                     {{ __('Események') }}
                 </a>
                 <a href="{{ route('contact') }}" class="inline-flex min-w-44 justify-center border-2 border-white px-7 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:border-[#00aaba] hover:bg-[#00aaba]">
@@ -80,16 +95,11 @@
         </div>
     </section>
 
-    <section id="events" class="bg-gray-100 px-6 py-20 dark:bg-gray-900">
+    <section id="programs" class="bg-gray-100 px-6 py-20 dark:bg-gray-900">
         <div class="mx-auto max-w-5xl text-center">
             <h2 class="text-3xl font-light uppercase tracking-wide text-gray-800 dark:text-white">{{ __('Események') }}</h2>
             <div class="mx-auto mt-5 h-0.5 w-16 bg-[#00aaba]"></div>
 
-            @if($events->isEmpty())
-                <div class="mt-10 bg-white px-6 py-10 text-center shadow-sm ring-1 ring-gray-200 dark:bg-gray-800 dark:ring-gray-700">
-                    <p class="text-gray-600 dark:text-gray-300">{{ __('There are no active events.') }}</p>
-                </div>
-            @else
                 <div class="mt-10 overflow-hidden bg-white shadow-sm ring-1 ring-gray-200 dark:bg-gray-800 dark:ring-gray-700" x-data="{ expanded: false }">
                     <table class="w-full border-collapse text-left text-sm sm:text-base">
                         <thead class="bg-[#00aaba] text-xs uppercase tracking-wide text-white">
@@ -100,38 +110,56 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-                            @foreach($events as $index => $event)
+                            @foreach($pastevents as $index => $pastevent)
                                 <tr class="transition hover:bg-gray-50 dark:hover:bg-gray-700/60" x-show="expanded || {{ $index }} < 3" x-cloak>
-                                    <td class="px-4 py-4 text-gray-600 dark:text-gray-300 sm:px-8">{{ \Carbon\Carbon::make($event->date)->translatedFormat('Y F d. H:i') }}</td>
+                                    <td class="px-4 py-4 text-gray-600 dark:text-gray-300 sm:px-8">{{ $pastevent->date->translatedFormat('Y F d. H:i') }}</td>
                                     <td class="px-4 py-4 sm:px-8">
-                                        <a href="{{ route('events.show', ['event' => $event]) }}" class="font-medium text-[#00aaba] hover:text-[#008f9d]">
-                                            {{ $event->title }}
+                                        <a href="{{ route('programs.show', ['program' => $pastevent]) }}" class="font-medium text-[#00aaba] hover:text-[#008f9d]">
+                                            {{ $pastevent->title }}
                                         </a>
-                                        @if($event->location)
-                                            <span class="mt-1 block text-sm text-gray-500 dark:text-gray-400 sm:hidden">{{ $event->location }}</span>
+                                        @if($pastevent->location)
+                                            <span class="mt-1 block text-sm text-gray-500 dark:text-gray-400 sm:hidden">{{ $pastevent->location }}</span>
                                         @endif
                                     </td>
-                                    <td class="hidden px-4 py-4 text-gray-600 dark:text-gray-300 sm:table-cell sm:px-8">{{ $event->location }}</td>
+                                    <td class="hidden px-4 py-4 text-gray-600 dark:text-gray-300 sm:table-cell sm:px-8">{{ $pastevent->location }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-4 sm:px-8">
+                                        <span class="mt-1 block text-sm text-gray-500 dark:text-gray-400 sm:hidden">............</span>
+                                    </td>
+                                </tr>
+                            @endforeach
+                            @foreach($futureevents as $index => $futureevent)
+                                <tr class="transition hover:bg-gray-50 dark:hover:bg-gray-700/60" x-show="expanded || {{ $index }} < 3" x-cloak>
+                                    <td class="px-4 py-4 text-gray-600 dark:text-gray-300 sm:px-8">{{ $futureevent->date->translatedFormat('Y F d. H:i') }}</td>
+                                    <td class="px-4 py-4 sm:px-8">
+                                        <a href="{{ route('programs.show', ['program' => $futureevent]) }}" class="font-medium text-[#00aaba] hover:text-[#008f9d]">
+                                            {{ $futureevent->title }}
+                                        </a>
+                                        @if($futureevent->location)
+                                            <span class="mt-1 block text-sm text-gray-500 dark:text-gray-400 sm:hidden">{{ $futureevent->location }}</span>
+                                        @endif
+                                    </td>
+                                    <td class="hidden px-4 py-4 text-gray-600 dark:text-gray-300 sm:table-cell sm:px-8">{{ $futureevent->location }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
 
                     <div class="border-t border-gray-100 px-4 py-4 text-center dark:border-gray-700">
-                        @if($events->count() > 3)
-                            <button type="button" class="text-sm font-semibold uppercase tracking-wide text-[#00aaba]" x-on:click="expanded = ! expanded" x-text="expanded ? '{{ __('Kevesebb') }}' : '{{ __('További események') }}'"></button>
+                        @if(($futureevents->count() + $pastevents->count()) > 3)
+                            <button type="button" class="text-sm font-semibold uppercase tracking-wide text-[#00aaba]" x-on:click="expanded = ! expanded" x-text="expanded ? '{{ __('Less Program') }}' : '{{ __('More Programs') }}'"></button>
                         @else
-                            <a href="{{ route('events.lives') }}" class="text-sm font-semibold uppercase tracking-wide text-[#00aaba]">{{ __('Összes esemény') }}</a>
+                            <a href="{{ route('programs.index') }}" class="text-sm font-semibold uppercase tracking-wide text-[#00aaba]">{{ __('All Program') }}</a>
                         @endif
                     </div>
                 </div>
-            @endif
         </div>
     </section>
 
     <section
         class="h-72 bg-cover bg-fixed bg-center sm:h-96"
-        style="background-image: linear-gradient(rgba(17, 24, 39, .06), rgba(17, 24, 39, .06)), url('https://kovesdikrisztina.hu/wp-content/uploads/2018/07/IMG_1100-1920.jpg')"
+        style="background-image: linear-gradient(rgba(17, 24, 39, .06), rgba(17, 24, 39, .06)) @if($secondaryFeatureImageUrl), url('{{ $secondaryFeatureImageUrl }}') @endif"
         aria-label="{{ __('Csendes természeti kép') }}"
     ></section>
 
@@ -149,13 +177,17 @@
                 </a>
             </div>
 
-            <img src="{{ $homeImage($primaryHome?->image, $featureImages[0]) }}" alt="{{ $primaryHome?->title ?? __('Önismereti csoport illusztráció') }}" class="w-full object-cover shadow-sm">
+            @if($primaryHomeImage)
+                <img src="{{ $primaryHomeImage }}" alt="{{ $primaryHome?->title ?? __('Önismereti csoport illusztráció') }}" class="w-full object-cover shadow-sm">
+            @endif
         </div>
     </section>
 
     <section class="bg-gray-100 px-6 py-20 dark:bg-gray-900">
         <div class="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2">
-            <img src="{{ $homeImage($secondaryHome?->image, $featureImages[0]) }}" alt="{{ $secondaryHome?->title ?? __('Önismereti csoport illusztráció') }}" class="w-full object-cover shadow-sm">
+            @if($secondaryHomeImage)
+                <img src="{{ $secondaryHomeImage }}" alt="{{ $secondaryHome?->title ?? __('Önismereti csoport illusztráció') }}" class="w-full object-cover shadow-sm">
+            @endif
 
             <div class="space-y-6">
                 <h2 class="text-3xl font-light leading-tight text-gray-900 dark:text-white">
@@ -175,7 +207,7 @@
 
     <section
         class="h-72 bg-cover bg-fixed bg-center sm:h-96"
-        style="background-image: linear-gradient(rgba(17, 24, 39, .06), rgba(17, 24, 39, .06)), url('https://kovesdikrisztina.hu/wp-content/uploads/2018/07/IMG_1100-1920.jpg')"
+        style="background-image: linear-gradient(rgba(17, 24, 39, .06), rgba(17, 24, 39, .06)) @if($secondaryFeatureImageUrl), url('{{ $secondaryFeatureImageUrl }}') @endif"
         aria-label="{{ __('Csendes természeti kép') }}"
     ></section>
 
@@ -219,6 +251,12 @@
         </section>
     @endif
 
+    <section
+        class="h-72 bg-cover bg-fixed bg-center sm:h-96"
+        style="background-image: linear-gradient(rgba(17, 24, 39, .06), rgba(17, 24, 39, .06)) @if($secondaryFeatureImageUrl), url('{{ $secondaryFeatureImageUrl }}') @endif"
+        aria-label="{{ __('Csendes természeti kép') }}"
+    ></section>
+
     @if($pages->isNotEmpty())
 
         <section class="bg-gray-100 px-6 py-20 dark:bg-gray-900">
@@ -240,8 +278,8 @@
                     </div>
                     @if($image)
                         <img src="{{ $image->url }}" alt="{{ $image->name }}" class="w-full object-cover shadow-sm">
-                    @else
-                        <img src="{{ $featureImages[0] }}" alt="{{ __('Önismereti csoport illusztráció') }}" class="w-full object-cover shadow-sm">
+                    @elseif($primaryFeatureImageUrl)
+                        <img src="{{ $primaryFeatureImageUrl }}" alt="{{ __('Önismereti csoport illusztráció') }}" class="w-full object-cover shadow-sm">
                     @endif
                 @endforeach
             </div>
@@ -249,13 +287,15 @@
     @endif
 
     <section
-        class="flex min-h-[420px] items-center justify-center bg-cover bg-fixed bg-center px-6 py-20 text-center text-white"
-        style="background-image: linear-gradient(rgba(17, 24, 39, .42), rgba(17, 24, 39, .42)), url('https://kovesdikrisztina.hu/wp-content/uploads/2017/11/photo-1452723312111-3a7d0db0e024.jpg')"
+        class="flex h-72 items-center justify-center bg-cover bg-fixed bg-center px-6 text-center text-white sm:h-96"
+        style="background-image: linear-gradient(rgba(17, 24, 39, .06), rgba(17, 24, 39, .06)) @if($quoteFeatureImageUrl), url('{{ $quoteFeatureImageUrl }}') @endif"
+        aria-label="{{ __('Csendes természeti kép') }}"
     >
         <blockquote class="max-w-4xl text-3xl font-light leading-snug sm:text-5xl">
-            {{ __('Csak a csendben tudod meghallani, mi kér figyelmet benned.') }}
+            {{ $featureImages[2]?->alt }}
         </blockquote>
     </section>
+
     @if($reviews->isNotEmpty())
         <section class="bg-white px-6 py-20 dark:bg-gray-950">
             <div class="mx-auto max-w-6xl">
@@ -362,15 +402,6 @@
                     </button>
                 </form>
             </div>
-        </div>
-    </section>
-
-    <section class="bg-gray-100 px-6 py-10 dark:bg-gray-900">
-        <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 text-center sm:flex-row sm:text-left">
-            <h2 class="text-2xl font-light text-gray-900 dark:text-white">{{ __('Gáti Szilvia | 06 70 617 9465') }}</h2>
-            <a href="{{ route('contact') }}" class="border-2 border-[#00aaba] bg-[#00aaba] px-8 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#008f9d]">
-                {{ __('Üzenet küldése') }}
-            </a>
         </div>
     </section>
 </div>

@@ -3,13 +3,16 @@
 namespace Tests\Feature\Livewire\Home;
 
 use App\Livewire\Home\Index;
+use App\Livewire\Home\ThemeSwitcher;
 use App\Models\Article;
-use App\Models\Event;
 use App\Models\Home;
+use App\Models\Image;
 use App\Models\Page;
+use App\Models\Program;
 use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -47,6 +50,21 @@ class IndexTest extends TestCase
     }
 
     #[Test]
+    public function it_uses_the_related_home_image_before_the_legacy_image_column(): void
+    {
+        Storage::fake(Image::DISK);
+        $home = Home::factory()->create([
+            'title' => 'Related image section',
+            'image' => 'https://example.com/legacy.jpg',
+        ]);
+        $image = Image::factory()->forImageable($home)->create();
+
+        Livewire::test(Index::class)
+            ->assertSee($image->url)
+            ->assertDontSee('https://example.com/legacy.jpg');
+    }
+
+    #[Test]
     public function home_route_uses_the_new_landing_page_sections(): void
     {
         Home::factory()->create([
@@ -59,27 +77,68 @@ class IndexTest extends TestCase
             ->assertSee('Route headline')
             ->assertSee('pszichológiai tanácsadás')
             ->assertSee('Események')
-            ->assertSee('Levélküldés');
+            ->assertSee('Levélküldés')
+            ->assertSeeLivewire(ThemeSwitcher::class)
+            ->assertSeeHtml('data-testid="desktop-navigation-theme-switcher"')
+            ->assertSeeHtml('data-testid="mobile-navigation-theme-switcher"')
+            ->assertDontSee("url('storage/", false)
+            ->assertSeeText('Light')
+            ->assertSeeText('Dark')
+            ->assertSeeText('System');
+    }
+
+    #[Test]
+    public function theme_switcher_renders_visible_options(): void
+    {
+        Livewire::test(ThemeSwitcher::class)
+            ->assertSeeText('Light')
+            ->assertSeeText('Dark')
+            ->assertSeeText('System');
+    }
+
+    #[Test]
+    public function guest_navigation_shows_auth_links_next_to_the_theme_switcher(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSeeHtml('data-testid="desktop-navigation-theme-switcher"')
+            ->assertSeeText(__('Login'))
+            ->assertSeeText(__('Register'));
+    }
+
+    #[Test]
+    public function authenticated_navigation_shows_theme_switcher_between_profile_and_logout(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSeeInOrder([
+                __('Profile'),
+                'data-testid="desktop-navigation-theme-switcher"',
+                __('Log Out'),
+            ], false);
     }
 
     #[Test]
     public function it_shows_upcoming_events_on_the_landing_page(): void
     {
-        $pastEvent = Event::factory()->create([
-            'title' => 'Past event',
+        $pastProgram = Program::factory()->create([
+            'title' => 'Past program',
             'date' => now()->subDay(),
         ]);
-        $upcomingEvent = Event::factory()->create([
-            'title' => 'Upcoming event',
+        $upcomingProgram = Program::factory()->create([
+            'title' => 'Upcoming program',
             'location' => 'Budapest',
             'date' => now()->addDay(),
         ]);
 
         Livewire::test(Index::class)
-            ->assertViewHas('events', fn ($events) => $events->contains($upcomingEvent) && ! $events->contains($pastEvent))
-            ->assertSee('Upcoming event')
+            ->assertViewHas('futureevents', fn ($programs) => $programs->contains($upcomingProgram))
+            ->assertViewHas('pastevents', fn ($programs) => $programs->contains($pastProgram))
+            ->assertSee('Upcoming program')
             ->assertSee('Budapest')
-            ->assertDontSee('Past event');
+            ->assertSee('Past program');
     }
 
     #[Test]
@@ -88,6 +147,7 @@ class IndexTest extends TestCase
         $article = Article::factory()->create([
             'title' => 'Article headline',
             'content' => 'Article summary for the landing page section.',
+            'published' => true,
         ]);
 
         Livewire::test(Index::class)

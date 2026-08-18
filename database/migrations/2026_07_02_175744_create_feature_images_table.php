@@ -11,8 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('homes', function (Blueprint $table) {
-            $table->string('image')->nullable()->after('url');
+        Schema::create('feature_images', function (Blueprint $table) {
+            $table->id();
+            $table->string('quote')->unique();
+            $table->string('path')->nullable();
+            $table->string('alt')->nullable();
+            $table->timestamps();
         });
     }
 
@@ -21,8 +25,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('homes', function (Blueprint $table) {
-            $table->dropColumn('image');
-        });
+        Schema::dropIfExists('feature_images');
     }
 };
