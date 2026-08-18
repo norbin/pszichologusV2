@@ -9,9 +9,9 @@ class Index extends Component
 {
     public $articles;
 
-    public function mount()
+    public function mount(): void
     {
-        $this->articles = Article::with('images')->latest()->get();
+        $this->articles = Article::with('images')->where('published', true)->latest()->get();
     }
 
     public function render()
