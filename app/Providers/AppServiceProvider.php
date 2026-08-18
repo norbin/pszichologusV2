@@ -7,7 +7,6 @@ use App\Models\User;
 use App\Service\ImageManagerService;
 use App\Service\MenuService;
 use App\Service\SeoService;
-use App\Service\SitemapServices;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
@@ -22,10 +21,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton('AppServices', function ($app) {
-            return new SitemapServices;
-        });
-
         $this->app->singleton('ImageManager', function ($app) {
             return new ImageManagerService(new ImageManager(new Driver));
         });

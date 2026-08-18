@@ -81,10 +81,15 @@ class Program extends Model implements Sitemapable
         });
     }
 
+    public function scopePublished($query)
+    {
+        return $query->where('is_published', true);
+    }
+
     public function toSitemapTag(): Url|string|array
     {
         return Url::create(route('programs.show', $this))
-            ->setLastModificationDate(Carbon::create($this->updated_at))
+            ->setLastModificationDate($this->updated_at)
             ->setChangeFrequency(Url::CHANGE_FREQUENCY_YEARLY)
             ->setPriority(0.1);
 

@@ -47,6 +47,9 @@ class AdminPanelProvider extends PanelProvider
                     ->url(fn (): string => route('pulse'))
                     ->icon(Heroicon::OutlinedPresentationChartLine)
                     ->isActiveWhen(fn (): bool => original_request()->routeIs('pulse')),
+                NavigationItem::make('Sitemap')
+                    ->url(fn (): string => asset('storage/sitemap.xml'), shouldOpenInNewTab: true)
+                    ->icon(Heroicon::OutlinedMap),
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([

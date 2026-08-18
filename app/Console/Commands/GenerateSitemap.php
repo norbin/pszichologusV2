@@ -2,9 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Facades\Application;
+use App\Service\SitemapService;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Log;
 
 class GenerateSitemap extends Command
 {
@@ -20,15 +19,17 @@ class GenerateSitemap extends Command
      *
      * @var string
      */
-    protected $description = 'Command description';
+    protected $description = 'Generate the public XML sitemap.';
 
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(SitemapService $sitemapService): int
     {
-        Application::generateSitemap();
+        $sitemapService->generate();
+
         $this->info('Sitemap generated successfully!');
-        Log::info('Sitemap generated successfully!');
+
+        return self::SUCCESS;
     }
 }
