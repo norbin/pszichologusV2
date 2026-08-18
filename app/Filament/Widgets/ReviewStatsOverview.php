@@ -33,7 +33,7 @@ class ReviewStatsOverview extends StatsOverviewWidget
                 ->description(__('Visible to visitors'))
                 ->color('success'),
             Stat::make(__('Unpublished reviews'), $unpublishedReviews)
-                ->description('Hidden from visitors')
+                ->description(__('Unpublished reviews'))
                 ->color('warning'),
         ];
     }
