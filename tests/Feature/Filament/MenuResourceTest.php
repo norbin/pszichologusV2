@@ -7,9 +7,11 @@ use App\Filament\Resources\Menus\Pages\CreateMenu;
 use App\Filament\Resources\Menus\Pages\EditMenu;
 use App\Filament\Resources\Menus\Pages\ListMenus;
 use App\Models\Menu;
+use App\Models\Page;
 use App\Models\Role;
 use App\Models\User;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Select;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -24,14 +26,18 @@ class MenuResourceTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()
-            ->for(Role::factory()->admin())
-            ->create();
-
+        $this->admin = User::factory()->create();
+        $role = Role::firstOrCreate([
+            'name' => 'admin',
+            'guard_name' => 'web',
+        ]);
+        $this->admin->assignRole($role->name);
         $this->actingAs($this->admin);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
     }
 
+    // Suggested packages:
+    //  linux-doc-6.12  debian-kernel-handbook
     public function test_menu_resource_list_renders_records(): void
     {
         $menus = Menu::factory()->count(3)->create();
@@ -41,27 +47,54 @@ class MenuResourceTest extends TestCase
             ->assertCanSeeTableRecords($menus);
     }
 
-    public function test_menu_resource_provides_related_font_awesome_icons(): void
+    public function test_menu_resource_provides_local_icon_component_options(): void
     {
-        $options = MenuResource::getIconOptions();
+        $this->assertSame([
+            'arrow-down' => 'arrow-down',
+            'bars3' => 'bars3',
+            'bars4' => 'bars4',
+            'book-open' => 'book-open',
+            'check-circle' => 'check-circle',
+            'computer-desktop' => 'computer-desktop',
+            'document-chart-bar' => 'document-chart-bar',
+            'edit' => 'edit',
+            'envelope' => 'envelope',
+            'landingpage' => 'landingpage',
+            'link-arrow' => 'link-arrow',
+            'moon' => 'moon',
+            'newspaper' => 'newspaper',
+            'phone' => 'phone',
+            'review' => 'review',
+            'spin' => 'spin',
+            'sun' => 'sun',
+            'trash' => 'trash',
+            'users' => 'users',
+            'wrench-screwdriver' => 'wrench-screwdriver',
+            'x-circle' => 'x-circle',
+            'x-mark' => 'x-mark',
+        ], MenuResource::getIconOptions());
+    }
 
-        $this->assertArrayHasKey('fa-home', $options);
-        $this->assertArrayHasKey('fa-file', $options);
-        $this->assertArrayHasKey('fa-newspaper', $options);
-        $this->assertArrayHasKey('fa-calendar', $options);
-        $this->assertArrayHasKey('fa-star', $options);
-        $this->assertArrayHasKey('fa-user', $options);
-        $this->assertArrayHasKey('fa-bars', $options);
-        $this->assertArrayHasKey('fa-cog', $options);
+    public function test_menu_resource_uri_field_suggests_web_routes(): void
+    {
+        Livewire::test(CreateMenu::class)
+            ->assertFormFieldExists('uri', function (Select $field): bool {
+                $options = $field->getOptions();
+
+                return array_key_exists('reviews', $options)
+                    && $options['reviews'] === 'reviews - reviews';
+            });
     }
 
     public function test_menu_resource_creates_menu(): void
     {
+        $page = Page::factory()->create(['title' => 'NotifyAdminAboutReview pages']);
+
         Livewire::test(CreateMenu::class)
             ->fillForm([
-                'name' => 'Admin pages',
-                'uri' => 'admin/pages',
-                'icon' => 'fa-file',
+                'name' => 'NotifyAdminAboutReview pages',
+                'uri' => 'page/'.$page->slug,
+                'icon' => 'book-open',
                 'order_id' => 10,
             ])
             ->call('create')
@@ -69,10 +102,10 @@ class MenuResourceTest extends TestCase
             ->assertNotified()
             ->assertRedirect();
 
-        $menu = Menu::query()->where('name', 'Admin pages')->firstOrFail();
+        $menu = Menu::query()->where('name', 'NotifyAdminAboutReview pages')->firstOrFail();
 
-        $this->assertSame('back_admin/pages', $menu->uri);
-        $this->assertSame('fa-file', $menu->icon);
+        $this->assertSame('page/'.$page->slug, $menu->uri);
+        $this->assertSame('book-open', $menu->icon);
         $this->assertSame(10, $menu->order_id);
     }
 

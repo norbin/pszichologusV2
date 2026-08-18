@@ -3,13 +3,17 @@
 namespace App\Filament\Resources\Menus\Tables;
 
 use App\Filament\Resources\Menus\MenuResource;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ViewAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Collection;
 
 class MenusTable
 {
@@ -45,11 +49,33 @@ class MenusTable
             ->defaultSort('order_id')
             ->reorderable('order_id')
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    BulkAction::make('publish')
+                        ->label(__('Publish'))
+                        ->icon(Heroicon::OutlinedEye)
+                        ->color('success')
+                        ->requiresConfirmation()
+                        ->action(function (Collection $records): void {
+                            $records->each->update([
+                                'published' => true,
+                            ]);
+                        }),
+                    BulkAction::make('unpublish')
+                        ->label(__('Unpublish'))
+                        ->icon(Heroicon::OutlinedEyeSlash)
+                        ->color('warning')
+                        ->requiresConfirmation()
+                        ->action(function (Collection $records): void {
+                            $records->each->update([
+                                'published' => false,
+                            ]);
+                        }),
                     DeleteBulkAction::make(),
                 ]),
             ]);

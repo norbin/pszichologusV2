@@ -17,10 +17,11 @@ class MenuForm
                     ->label(__('Name'))
                     ->maxLength(255)
                     ->required(),
-                TextInput::make('uri')
+                Select::make('uri')
                     ->label(__('URI'))
+                    ->options(MenuResource::getUriOptions())
+                    ->searchable()
                     ->helperText(__('Use a relative application path without the domain.'))
-                    ->maxLength(255)
                     ->required(),
                 Select::make('icon')
                     ->label(__('Icon'))

@@ -10,6 +10,7 @@ use App\Filament\Resources\Menus\Schemas\MenuForm;
 use App\Filament\Resources\Menus\Schemas\MenuInfolist;
 use App\Filament\Resources\Menus\Tables\MenusTable;
 use App\Models\Menu;
+use App\Service\MenuService;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -40,19 +41,36 @@ class MenuResource extends Resource
     public static function getIconOptions(): array
     {
         return [
-            'fa-home' => __('Home').' (fa-home)',
-            'fa-file' => __('Page').' (fa-file)',
-            'fa-newspaper' => __('Article').' (fa-newspaper)',
-            'fa-calendar' => __('Event').' (fa-calendar)',
-            'fa-star' => __('Review').' (fa-star)',
-            'fa-user' => __('User').' (fa-user)',
-            'fa-users' => __('Users').' (fa-users)',
-            'fa-envelope' => __('Message').' (fa-envelope)',
-            'fa-bars' => __('Menu').' (fa-bars)',
-            'fa-link' => __('Link').' (fa-link)',
-            'fa-image' => __('Image').' (fa-image)',
-            'fa-cog' => __('Settings').' (fa-cog)',
+            'arrow-down' => 'arrow-down',
+            'bars3' => 'bars3',
+            'bars4' => 'bars4',
+            'book-open' => 'book-open',
+            'check-circle' => 'check-circle',
+            'computer-desktop' => 'computer-desktop',
+            'document-chart-bar' => 'document-chart-bar',
+            'edit' => 'edit',
+            'envelope' => 'envelope',
+            'landingpage' => 'landingpage',
+            'link-arrow' => 'link-arrow',
+            'moon' => 'moon',
+            'newspaper' => 'newspaper',
+            'phone' => 'phone',
+            'review' => 'review',
+            'spin' => 'spin',
+            'sun' => 'sun',
+            'trash' => 'trash',
+            'users' => 'users',
+            'wrench-screwdriver' => 'wrench-screwdriver',
+            'x-circle' => 'x-circle',
+            'x-mark' => 'x-mark',
         ];
+    }
+
+    public static function getUriOptions(): array
+    {
+        $path_options = new MenuService;
+
+        return $path_options->options();
     }
 
     public static function form(Schema $schema): Schema

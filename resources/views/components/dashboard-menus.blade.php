@@ -49,19 +49,19 @@
         @endif
         <div class="my-6 border-t border-gray-300 dark:border-gray-700"></div>
         @if(\Illuminate\Support\Facades\Auth::user()->isUser())
-            <ul class="mb-6 flex flex-col gap-1.5 dark:text-white" x-data="{ open: {{ request()->routeIs('events.lives') || request()->routeIs('events.subscribed') ? 'true' : 'false' }} }">
+            <ul class="mb-6 flex flex-col gap-1.5 dark:text-white" x-data="{ open: {{ request()->routeIs('programs.index') || request()->routeIs('programs.subscribed') ? 'true' : 'false' }} }">
                 <button x-on:click="open = ! open" class="flex items-center gap-2.5 group relative rounded-sm px-4 py-2 font-medium duration-300 ease-in-out dark:hover:bg-meta-4">
                     <x-icons.newspaper />
-                    <span>{{ __('Events') }}</span>  <!-- Wrap text in span for styling -->
+                    <span>{{ __('Programs') }}</span>  <!-- Wrap text in span for styling -->
                     <x-icons.arrow-down />
                 </button>
                 <li class="pl-10" x-show="open">
-                    <x-nav-link href="{{ route('events.lives') }}" :active="request()->routeIs('events.lives')">
-                        {{ __('EventsIndex Events') }}
+                    <x-nav-link href="{{ route('programs.index') }}" :active="request()->routeIs('programs.index')">
+                        {{ __('Index Programs') }}
                     </x-nav-link>
                 </li>
                 <li class="pl-10" x-show="open">
-                    <x-nav-link href="{{ route('events.subscribed') }}" :active="request()->routeIs('events.subscribed')">
+                    <x-nav-link href="{{ route('programs.subscribed') }}" :active="request()->routeIs('programs.subscribed')">
                         {{ __('My Subscriptions') }}
                     </x-nav-link>
                 </li>

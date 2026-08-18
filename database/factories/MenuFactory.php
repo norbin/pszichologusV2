@@ -3,26 +3,20 @@
 namespace Database\Factories;
 
 use App\Facades\MenusService;
+use App\Filament\Resources\Menus\MenuResource;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Model>
- */
 class MenuFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
-        $route = MenusService::getWebRoutes()->random();
+        $routes = MenusService::models();
+        $uri = $this->faker->randomElement(array_keys($routes));
 
         return [
-            'name' => $route['name'],
-            'uri' => $route['uri'],
-            'icon' => $this->faker->optional()->randomElement(['fa-home', 'fa-user']),
+            'name' => $routes[$uri],
+            'uri' => $uri,
+            'icon' => $this->faker->optional()->randomElement(MenuResource::getIconOptions()),
             'order_id' => $this->faker->randomNumber(),
         ];
     }
