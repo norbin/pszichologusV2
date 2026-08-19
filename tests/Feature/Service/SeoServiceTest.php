@@ -5,43 +5,74 @@ namespace Tests\Feature\Service;
 use App\Models\Page;
 use App\Models\Program;
 use App\Models\Seo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Service\SeoService;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class SeoServiceTest extends TestCase
 {
-    use RefreshDatabase;
+    use LazilyRefreshDatabase;
 
     #[Test]
-    public function test_retrieve_seo_data()
+    public function test_it_returns_stored_seo_data_for_a_page(): void
     {
-        $page = Page::factory()->create();
-        $seo = Seo::factory()->forSeoable($page)->create();
+        $page = Page::factory()->create(['title' => 'About Me']);
+        $seo = Seo::factory()->forSeoable($page)->create([
+            'description' => '<p> SEO&nbsp; description </p>',
+            'keywords' => 'anxiety, wellbeing',
+            'author' => 'Jane Doe',
+            'robots' => 'noindex',
+            'image' => 'https://example.com/seo-image.jpg',
+        ]);
 
-        $data = \App\Facades\Seo::getSeoData($page, $seo);
+        $data = app(SeoService::class)->getSeoData($page);
 
-        $this->assertEquals(e($seo->description), $data['description']);
-        $this->assertEquals(e($seo->keywords), $data['keywords']);
-        $this->assertEquals(e($page->title), $data['og']['title']);
-        $this->assertTrue(filter_var($data['canonical'], FILTER_VALIDATE_URL) !== false);
+        $this->assertSame([
+            'description' => 'SEO description',
+            'keywords' => $seo->keywords,
+            'author' => $seo->author,
+            'robots' => $seo->robots,
+            'image' => $seo->image,
+            'canonical' => route('pages.show', $page),
+            'og' => [
+                'title' => $page->title,
+                'description' => 'SEO description',
+                'url' => route('pages.show', $page),
+                'image' => $seo->image,
+                'type' => 'website',
+                'site_name' => config('app.name'),
+                'locale' => config('app.locale'),
+            ],
+        ], $data->all());
     }
 
     #[Test]
-    public function test_retrieve_seo_data_for_event_without_seo_record()
+    public function test_it_returns_model_and_configured_fallback_seo_data_for_a_program_without_stored_seo(): void
     {
         $program = Program::factory()->create([
-            'description' => '<p>Program description</p>',
+            'title' => 'Mindfulness Workshop',
+            'description' => '<p> Program&nbsp; description </p>',
         ]);
 
-        $data = \App\Facades\Seo::getSeoData($program);
+        $data = app(SeoService::class)->getSeoData($program);
 
-        $this->assertEquals(e('Program description'), $data['description']);
-        $this->assertEquals(e(config('seo.keywords')), $data['keywords']);
-        $this->assertEquals(e(config('seo.author')), $data['author']);
-        $this->assertEquals(e(config('seo.robots')), $data['robots']);
-        $this->assertEquals(e($program->title), $data['og']['title']);
-        $this->assertEquals(e('Program description'), $data['og']['description']);
-        $this->assertTrue(filter_var($data['canonical'], FILTER_VALIDATE_URL) !== false);
+        $this->assertSame([
+            'description' => 'Program description',
+            'keywords' => config('seo.keywords'),
+            'author' => config('seo.author'),
+            'robots' => config('seo.robots'),
+            'image' => null,
+            'canonical' => route('programs.show', $program),
+            'og' => [
+                'title' => $program->title,
+                'description' => 'Program description',
+                'url' => route('programs.show', $program),
+                'image' => null,
+                'type' => 'website',
+                'site_name' => config('app.name'),
+                'locale' => config('app.locale'),
+            ],
+        ], $data->all());
     }
 }
