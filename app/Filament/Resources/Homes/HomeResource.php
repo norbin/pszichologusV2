@@ -16,6 +16,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class HomeResource extends Resource
 {
@@ -23,7 +24,14 @@ class HomeResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
+    protected static ?int $navigationSort = 1;
+
     protected static ?string $recordTitleAttribute = 'title';
+
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('LandingPage');
+    }
 
     public static function getModelLabel(): string
     {

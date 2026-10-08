@@ -14,6 +14,7 @@ use Illuminate\Auth\Events\Registered as LaravelRegistered;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
@@ -22,6 +23,13 @@ use Tests\TestCase;
 class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        app()->setLocale('en');
+    }
 
     #[Test]
     public function registration_screen_can_be_rendered(): void
@@ -34,8 +42,10 @@ class RegistrationTest extends TestCase
     {
         Event::fake([FilamentRegistered::class]);
         Role::factory()->user()->create();
+
+        Notification::fake();
         Filament::setCurrentPanel(Filament::getPanel('account'));
-         session()->put('url.intended', url('/admin'));
+        session()->put('url.intended', url('/'));
 
         Livewire::test(Register::class)
             ->fillForm([

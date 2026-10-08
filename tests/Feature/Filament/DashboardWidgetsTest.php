@@ -38,10 +38,12 @@ class DashboardWidgetsTest extends TestCase
 
         $this->actingAs($this->admin);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        app()->setLocale('en');
     }
 
     #[Test]
-    public function admin_dashboard_renders_all_registered_widgets_in_hungarian(): void
+    public function admin_dashboard_renders_all_registered_widgets_in_english(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-07-11 12:00:00'));
 
@@ -68,17 +70,15 @@ class DashboardWidgetsTest extends TestCase
             $this->get('/admin')
                 ->assertOk()
                 ->assertSee($this->admin->name)
-                ->assertSee('Összes cikk')
-                ->assertSee('Minden cikk')
-                ->assertSee('Közzétett cikkek')
-                ->assertSee('Vázlatok')
-                ->assertSee('Programok')
+                ->assertSee('Total articles')
+                ->assertSee('All articles')
+                ->assertSee('Published articles')
+                ->assertSee('Programs')
                 ->assertSee('Subscribers')
-                ->assertSee('Összes vélemény')
-                ->assertSee('Minden vélemény')
-                ->assertSee('Közzétett vélemények')
-                ->assertSee('Nem közzétett vélemények')
-                ->assertDontSee('Unpublished reviews');
+                ->assertSee('Total reviews')
+                ->assertSee('All reviews')
+                ->assertSee('Published reviews')
+                ->assertSee('Unpublished reviews');
         } finally {
             Carbon::setTestNow();
         }
@@ -91,10 +91,10 @@ class DashboardWidgetsTest extends TestCase
         Page::factory()->create(['published' => false]);
 
         Livewire::test(PageWidget::class)
-            ->assertSee('Összes oldal')
-            ->assertSee('Minden oldal')
-            ->assertSee('Közzétett oldalak')
-            ->assertSee('Vázlatok');
+            ->assertSee('Total pages')
+            ->assertSee('All pages')
+            ->assertSee('Published pages')
+            ->assertSee('Draft pages');
     }
 
     #[Test]

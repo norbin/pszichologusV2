@@ -18,12 +18,15 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class ArticleResource extends Resource
 {
     protected static ?string $model = Article::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $recordTitleAttribute = 'title';
 
@@ -35,6 +38,11 @@ class ArticleResource extends Resource
     public static function getPluralModelLabel(): string
     {
         return __('Articles');
+    }
+
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('Content');
     }
 
     public static function form(Schema $schema): Schema

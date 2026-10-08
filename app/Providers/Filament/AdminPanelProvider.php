@@ -7,6 +7,7 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
@@ -21,6 +22,8 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use LaBoiteACode\FilamentLogsExplorer\FilamentLogsExplorerPlugin;
+use ShuvroRoy\FilamentSpatieLaravelBackup\FilamentSpatieLaravelBackupPlugin;
 
 use function Filament\Support\original_request;
 
@@ -42,14 +45,34 @@ class AdminPanelProvider extends PanelProvider
             ->pages([
                 Dashboard::class,
             ])
+            ->navigationGroups([
+                NavigationGroup::make()
+                    ->label(fn (): string => __('Content')),
+
+                NavigationGroup::make()
+                    ->label(fn (): string => __('LandingPage')),
+
+                NavigationGroup::make()
+                    ->label(fn (): string => __('Settings')),
+
+                NavigationGroup::make()
+                    ->label(fn (): string => __('System')),
+
+                NavigationGroup::make()
+                    ->label(fn (): string => __('Filament Shield')),
+            ])
             ->navigationItems([
                 NavigationItem::make('Pulse')
                     ->url(fn (): string => route('pulse'))
                     ->icon(Heroicon::OutlinedPresentationChartLine)
+                    ->group(fn (): string => __('System'))
+                    ->sort(3)
                     ->isActiveWhen(fn (): bool => original_request()->routeIs('pulse')),
                 NavigationItem::make('Sitemap')
                     ->url(fn (): string => asset('storage/sitemap.xml'), shouldOpenInNewTab: true)
-                    ->icon(Heroicon::OutlinedMap),
+                    ->icon(Heroicon::OutlinedMap)
+                    ->group(fn (): string => __('Settings'))
+                    ->sort(2),
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
@@ -58,6 +81,17 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->plugins([
                 FilamentShieldPlugin::make(),
+                FilamentSpatieLaravelBackupPlugin::make()
+                    ->navigationGroup(__('Settings'))
+                    ->navigationSort(0),
+                FilamentLogsExplorerPlugin::make()
+                    ->navigationLabel('Application logs')
+                    ->navigationIcon('heroicon-o-bug-ant')
+                    ->activeNavigationIcon('heroicon-s-bug-ant')
+                    ->navigationGroup(__('System'))
+                    ->navigationSort(99)
+                    ->navigationBadge()
+                    ->slug('application-logs'),
             ])
             ->middleware([
                 EncryptCookies::class,

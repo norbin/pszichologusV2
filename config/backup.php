@@ -18,7 +18,7 @@ return [
          * The name of this application. You can use this name to monitor
          * the backups.
          */
-        'name' => config('APP_NAME', 'laravel-backup'),
+        'name' => env('APP_NAME', 'laravel-backup'),
 
         'source' => [
             'files' => [
@@ -88,7 +88,7 @@ return [
              * For a complete list of available customization options, see https://github.com/spatie/db-dumper
              */
             'databases' => [
-                config('BACKUP_DB_CONNECTION', config('DB_CONNECTION', 'sqlite')),
+                env('BACKUP_DB_CONNECTION', env('DB_CONNECTION', 'sqlite')),
             ],
         ],
 
@@ -162,7 +162,7 @@ return [
              * The disk names on which the backups will be stored.
              */
             'disks' => [
-                config('BACKUP_DISK', config('BACKUP_DISK', 'local')),
+                env('BACKUP_DISK', env('BACKUP_DISK', 'local')),
             ],
         ],
 
@@ -222,11 +222,11 @@ return [
         'notifiable' => Notifiable::class,
 
         'mail' => [
-            'to' => config('BACKUP_MAIL_TO', config('MAIL_FROM_ADDRESS', 'hello@example.com')),
+            'to' => env('BACKUP_MAIL_TO', config('MAIL_FROM_ADDRESS', 'hello@example.com')),
 
             'from' => [
-                'address' => config('MAIL_FROM_ADDRESS', 'hello@example.com'),
-                'name' => config('MAIL_FROM_NAME', 'Example'),
+                'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
+                'name' => env('MAIL_FROM_NAME', 'Example'),
             ],
         ],
 
@@ -265,7 +265,7 @@ return [
      */
     'monitor_backups' => [
         [
-            'name' => config('APP_NAME', 'laravel-backup'),
+            'name' => env('APP_NAME', 'laravel-backup'),
             'disks' => ['local'],
             'health_checks' => [
                 MaximumAgeInDays::class => 1,
