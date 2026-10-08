@@ -160,6 +160,37 @@ class IndexTest extends TestCase
     }
 
     #[Test]
+    public function it_excludes_unpublished_articles_and_pages_from_the_landing_page(): void
+    {
+        $publishedArticle = Article::factory()->create([
+            'title' => 'Published landing page article',
+            'published' => true,
+        ]);
+        $unpublishedArticle = Article::factory()->create([
+            'title' => 'Unpublished landing page article',
+            'published' => false,
+        ]);
+        $publishedPage = Page::factory()->create([
+            'title' => 'Published landing page section',
+            'published' => true,
+        ]);
+        $unpublishedPage = Page::factory()->create([
+            'title' => 'Unpublished landing page section',
+            'published' => false,
+        ]);
+
+        Livewire::test(Index::class)
+            ->assertViewHas('articles', fn ($articles) => $articles->contains($publishedArticle))
+            ->assertViewHas('articles', fn ($articles) => ! $articles->contains($unpublishedArticle))
+            ->assertViewHas('pages', fn ($pages) => $pages->contains($publishedPage))
+            ->assertViewHas('pages', fn ($pages) => ! $pages->contains($unpublishedPage))
+            ->assertSee('Published landing page article')
+            ->assertDontSee('Unpublished landing page article')
+            ->assertSee('Published landing page section')
+            ->assertDontSee('Unpublished landing page section');
+    }
+
+    #[Test]
     public function it_shows_a_published_page_section_on_the_landing_page(): void
     {
         $page = Page::factory()->create([

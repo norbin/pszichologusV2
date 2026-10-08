@@ -139,6 +139,31 @@ class ReviewResourceTest extends TestCase
         ], ReviewResource::getRelations());
     }
 
+    public function test_review_edit_form_hydrates_stringable_content(): void
+    {
+        $review = Review::factory()->for($this->admin)->create([
+            'content' => '<p>A review managed through Filament.</p>',
+        ]);
+
+        Livewire::test(EditReview::class, ['record' => $review->getRouteKey()])
+            ->assertOk()
+            ->assertSchemaStateSet(function (array $state) use ($review): bool {
+                $this->assertIsArray($state['content']);
+                $this->assertSame('doc', $state['content']['type']);
+                $this->assertSame('paragraph', $state['content']['content'][0]['type']);
+                $this->assertSame(
+                    'A review managed through Filament.',
+                    $state['content']['content'][0]['content'][0]['text'],
+                );
+                $this->assertSame(
+                    '<p>A review managed through Filament.</p>',
+                    $review->content->toString(),
+                );
+
+                return true;
+            });
+    }
+
     public function test_review_image_relation_manager_creates_image_with_path(): void
     {
         Storage::fake(Image::DISK);

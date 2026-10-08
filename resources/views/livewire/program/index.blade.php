@@ -36,7 +36,9 @@
                             </h2>
 
                             <p class="text-sm leading-7 text-gray-600 dark:text-gray-300">
-                                {{ \Illuminate\Support\Str::of(strip_tags($program->description))->words(34) }}
+                                <x-typography>
+                                    {!! $program->description !!}
+                                </x-typography>
                             </p>
                         </div>
 

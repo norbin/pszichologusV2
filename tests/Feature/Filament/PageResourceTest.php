@@ -149,6 +149,7 @@ it('can create page with link', function () {
 
 it('can render edit page', function () {
     $page = Page::factory()->create([
+        'content' => '<p>Page content managed through Filament.</p>',
         'link' => 'https://example.com/details',
     ]);
 
@@ -156,11 +157,19 @@ it('can render edit page', function () {
         'record' => $page->id,
     ])
         ->assertOk()
-        ->assertSchemaStateSet([
-            'title' => $page->title,
-            'content' => $page->content,
-            'link' => $page->link,
-        ]);
+        ->assertSchemaStateSet(function (array $state) use ($page): bool {
+            expect($state['title'])->toBe($page->title);
+            expect($state['link'])->toBe($page->link);
+
+            expect($state['content'])
+                ->toBeArray()
+                ->and($state['content']['type'])->toBe('doc')
+                ->and($state['content']['content'][0]['type'])->toBe('paragraph')
+                ->and($state['content']['content'][0]['content'][0]['text'])
+                ->toBe('Page content managed through Filament.');
+
+            return true;
+        });
 });
 
 it('can update page', function () {

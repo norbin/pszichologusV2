@@ -11,6 +11,13 @@ class EditReview extends EditRecord
 {
     protected static string $resource = ReviewResource::class;
 
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        $data['content'] = $this->getRecord()->getRawOriginal('content');
+
+        return $data;
+    }
+
     protected function getHeaderActions(): array
     {
         return [

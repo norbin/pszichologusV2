@@ -164,7 +164,7 @@ it('can render edit article', function () {
                 ->and($state['content']['type'])->toBe('doc')
                 ->and($state['content']['content'][0]['type'])->toBe('paragraph')
                 ->and($state['content']['content'][0]['content'][0]['text'])
-                ->toBe($article->content);
+                ->toBe($article->content->toString());
 
             return true;
         });

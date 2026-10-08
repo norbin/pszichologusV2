@@ -11,6 +11,13 @@ class EditHome extends EditRecord
 {
     protected static string $resource = HomeResource::class;
 
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        $data['description'] = $this->getRecord()->getRawOriginal('description');
+
+        return $data;
+    }
+
     protected function getHeaderActions(): array
     {
         return [

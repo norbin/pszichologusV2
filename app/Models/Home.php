@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\AsStringable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -15,6 +16,10 @@ class Home extends Model
         'description',
         'url',
         'image',
+    ];
+
+    protected $casts = [
+        'description' => AsStringable::class,
     ];
 
     public function images(): MorphMany

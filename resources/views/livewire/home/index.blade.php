@@ -1,6 +1,6 @@
 <div class="bg-white text-gray-700 antialiased dark:bg-gray-950 dark:text-gray-100">
     <x-slot name="title">
-        {{ __('Gáti Szilvia') }}
+        {{ __('Magyar Gáti Szilvia') }}
     </x-slot>
 
     <x-slot name="fullWidth">
@@ -73,7 +73,7 @@
                 class="mt-5 text-4xl font-light leading-tight tracking-normal sm:text-6xl lg:text-7xl"
                 x-bind:class="visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'"
             >
-                {{ __('Gáti Szilvia') }}
+                {{ __('Magyar-Gáti Szilvia') }}
             </h1>
             <p
                 class="mx-auto mt-6 max-w-2xl text-lg font-light leading-8 text-white/90 transition duration-1000"
@@ -170,8 +170,10 @@
                     {{ $primaryHome?->title ?? __('Szépséggel, reménnyel, figyelemmel megélni az életet') }}
                 </h2>
                 <p class="text-base leading-8 text-gray-600 dark:text-gray-300">
-                    {{ $primaryHome?->description ?? __('Az önismereti munka segít közelebb kerülni a saját érzésekhez, döntésekhez és kapcsolódásokhoz. A folyamat biztonságos, elfogadó környezetben történik.') }}
-                </p>
+                    <x-typography>
+                        {!! $primaryHome?->description ?? __('Az önismereti munka segít közelebb kerülni a saját érzésekhez, döntésekhez és kapcsolódásokhoz. A folyamat biztonságos, elfogadó környezetben történik.') !!}
+                    </x-typography>
+                    </p>
                 <a href="{{ $primaryHome?->url ?? route('contact') }}" class="inline-flex border-2 border-[#00aaba] bg-[#00aaba] px-8 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#008f9d]">
                     {{ __('Tovább') }}
                 </a>
@@ -194,7 +196,9 @@
                     {{ $secondaryHome?->title ?? __('Szépséggel, reménnyel, figyelemmel megélni az életet') }}
                 </h2>
                 <p class="text-base leading-8 text-gray-600 dark:text-gray-300">
-                    {{ $secondaryHome?->description ?? __('Az önismereti munka segít közelebb kerülni a saját érzésekhez, döntésekhez és kapcsolódásokhoz. A folyamat biztonságos, elfogadó környezetben történik.') }}
+                    <x-typography>
+                        {!! $secondaryHome?->description ?? __('Az önismereti munka segít közelebb kerülni a saját érzésekhez, döntésekhez és kapcsolódásokhoz. A folyamat biztonságos, elfogadó környezetben történik.')  !!}
+                    </x-typography>
                 </p>
                 <a href="{{ $secondaryHome?->url ?? route('contact') }}" class="inline-flex border-2 border-[#00aaba] bg-[#00aaba] px-8 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#008f9d]">
                     {{ __('Tovább') }}
@@ -233,7 +237,9 @@
                                 </a>
                             </h3>
                             <p class="mt-5 leading-8 text-gray-600 dark:text-gray-300">
-                                {{ \Illuminate\Support\Str::of(strip_tags($article->content))->words(32) }}
+                                <x-typography>
+                                    {!! $article->content->words(38) !!}
+                                </x-typography>
                             </p>
                             <a href="{{ route('articles.show', ['article' => $article]) }}" class="mt-6 inline-flex text-sm font-semibold uppercase tracking-wide text-[#00aaba] hover:text-[#008f9d]">
                                 {{ __('Tovább olvasom') }}
@@ -270,7 +276,9 @@
                             {{ $page->title }}
                         </h2>
                         <p class="text-base leading-8 text-gray-600 dark:text-gray-300">
-                            {{ \Illuminate\Support\Str::of(strip_tags($page->content))->words(38) }}
+                            <x-typography>
+                                {!! $page->content->words(38) !!}
+                            </x-typography>
                         </p>
                         <a href="{{ route('pages.show', ['page' => $page]) }}" class="inline-flex border-2 border-[#00aaba] bg-[#00aaba] px-8 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#008f9d]">
                             {{ __('Tovább') }}
@@ -340,7 +348,9 @@
                             </div>
 
                             <p class="mt-6 flex-1 text-base leading-8 text-gray-600 dark:text-gray-300">
-                                {{ \Illuminate\Support\Str::of(strip_tags($review->content))->words(34) }}
+                                <x-typography>
+                                    {!! $review->content->words(25) !!}
+                                </x-typography>
                             </p>
                         </article>
                     @endforeach

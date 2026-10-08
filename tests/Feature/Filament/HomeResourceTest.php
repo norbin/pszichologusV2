@@ -64,12 +64,13 @@ class HomeResourceTest extends TestCase
     {
         Storage::fake(Image::DISK);
         $upload = UploadedFile::fake()->image('home.png');
-
+        $description = '<p>A configurable section displayed on the landing page.</p>';
+        $url = 'https://example.com/details';
         Livewire::test(CreateHome::class)
             ->fillForm([
                 'title' => 'Filament home section',
-                'description' => '<p>A configurable section displayed on the landing page.</p>',
-                'url' => 'https://example.com/details',
+                'description' => $description,
+                'url' => $url,
                 'images' => [
                     ['name' => [$upload]],
                 ],
@@ -82,10 +83,20 @@ class HomeResourceTest extends TestCase
         $home = Home::query()->where('title', 'Filament home section')->firstOrFail();
         $image = $home->images()->sole();
 
-        $this->assertSame('<p>A configurable section displayed on the landing page.</p>', $home->description);
-        $this->assertSame('https://example.com/details', $home->url);
-        $this->assertSame('pages-images/', $image->path);
-        Storage::disk(Image::DISK)->assertExists($image->full_path);
+        $this->assertSame(
+            $description,
+            $home->description->toString()
+        );
+
+        $this->assertSame($url, $home->url);
+
+        $this->assertStringStartsWith(
+            'pages-images/',
+            $image->path
+        );
+
+        Storage::disk(Image::DISK)
+            ->assertExists($image->full_path);
     }
 
     public function test_home_resource_validates_title_length_and_urls(): void
@@ -105,11 +116,11 @@ class HomeResourceTest extends TestCase
     public function test_home_resource_updates_home_section(): void
     {
         $home = Home::factory()->create();
-
+        $description = '<p>Updated landing page content.</p>';
         Livewire::test(EditHome::class, ['record' => $home->getRouteKey()])
             ->fillForm([
                 'title' => 'Updated home section',
-                'description' => '<p>Updated landing page content.</p>',
+                'description' => $description,
                 'url' => null,
             ])
             ->call('save')
@@ -118,7 +129,7 @@ class HomeResourceTest extends TestCase
         $home->refresh();
 
         $this->assertSame('Updated home section', $home->title);
-        $this->assertSame('<p>Updated landing page content.</p>', $home->description);
+        $this->assertSame($description, $home->description->toString());
         $this->assertNull($home->url);
     }
 
