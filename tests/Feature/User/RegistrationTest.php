@@ -35,7 +35,7 @@ class RegistrationTest extends TestCase
         Event::fake([FilamentRegistered::class]);
         Role::factory()->user()->create();
         Filament::setCurrentPanel(Filament::getPanel('account'));
-        session()->put('url.intended', url('/admin'));
+         session()->put('url.intended', url('/admin'));
 
         Livewire::test(Register::class)
             ->fillForm([
