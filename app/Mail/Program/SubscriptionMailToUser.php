@@ -26,7 +26,7 @@ class SubscriptionMailToUser extends Mailable
     {
         return new Envelope(
             from: config('mail.from.address'),
-            subject: __('Subscription to :program', ['program' => $this->program->title]),
+            subject: $this->program->title.':program sikeres jelentkezés',
         );
     }
 
