@@ -21,6 +21,13 @@ class IndexTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        app()->setLocale('en');
+    }
+
     #[Test]
     public function renders_successfully(): void
     {
@@ -44,9 +51,8 @@ class IndexTest extends TestCase
             ->assertSee('Landing description')
             ->assertSee('https://example.com/landing')
             ->assertSee('https://example.com/landing.jpg')
-            ->assertSee('Események')
-            ->assertSee('Kapcsolat')
-            ->assertSee('Üzenet küldése');
+            ->assertSee('Programs')
+            ->assertSee('Send');
     }
 
     #[Test]
@@ -75,9 +81,9 @@ class IndexTest extends TestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('Route headline')
-            ->assertSee('pszichológiai tanácsadás')
-            ->assertSee('Események')
-            ->assertSee('Levélküldés')
+            ->assertSee('psychological advice')
+            ->assertSee('Programs')
+            ->assertSee('Send')
             ->assertSeeLivewire(ThemeSwitcher::class)
             ->assertSeeHtml('data-testid="desktop-navigation-theme-switcher"')
             ->assertSeeHtml('data-testid="mobile-navigation-theme-switcher"')
@@ -154,9 +160,9 @@ class IndexTest extends TestCase
             ->assertViewHas('articles', fn ($articles) => $articles->contains($article))
             ->assertSee('Article headline')
             ->assertSee('Article summary for the landing page section')
-            ->assertSee(__('Tovább olvasom'))
+            ->assertSee(__('Next'))
             ->assertSee(route('articles'))
-            ->assertSee(__('Összes cikk'));
+            ->assertSee(__('Total articles'));
     }
 
     #[Test]
@@ -219,10 +225,10 @@ class IndexTest extends TestCase
 
         Livewire::test(Index::class)
             ->assertViewHas('reviews', fn ($reviews) => $reviews->contains($review))
-            ->assertSee('A közös munka visszhangjai')
+            ->assertSee('Echo of common works')
             ->assertSee('Thoughtful review content for the landing page')
             ->assertSee('Review client')
             ->assertSee(route('reviews'))
-            ->assertDontSee('A figyelemben közös tér nyílik');
+            ->assertDontSee('A shared space opens through attention');
     }
 }

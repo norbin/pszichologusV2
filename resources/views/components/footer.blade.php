@@ -7,7 +7,7 @@
         <section class="flex flex-col items-center gap-4 md:flex-row md:gap-6">
             <h2 class="text-xl font-light text-gray-900 dark:text-white md:text-2xl">{{ __('Gáti Szilvia | 06 70 617 9465') }}</h2>
             <a href="{{ route('contact') }}" class="border-2 border-[#00aaba] bg-[#00aaba] px-8 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#008f9d]">
-                {{ __('Üzenet küldése') }}
+                {{ __('Send') }}
             </a>
         </section>
     </div>
