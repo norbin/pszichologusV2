@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->redirectGuestsTo(fn (): string => filament()->getPanel('account')->getLoginUrl());
         $middleware->redirectUsersTo('/');
+        $middleware->trustProxies(at: '*');
 
         $middleware->alias([
             'published' => EnsureModelPublished::class,
