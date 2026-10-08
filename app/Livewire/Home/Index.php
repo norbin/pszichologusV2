@@ -5,9 +5,12 @@ namespace App\Livewire\Home;
 use App\Models\Article;
 use App\Models\FeatureImage;
 use App\Models\Home;
+use App\Models\Image;
 use App\Models\Page;
 use App\Models\Program;
 use App\Models\Review;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Component;
 
 class Index extends Component
@@ -16,15 +19,19 @@ class Index extends Component
     {
         $homes = Home::with('images')->get();
         $featureImageQuotes = FeatureImage::query()->get()->keyBy('quote');
-        $pastevents = Program::query()
+        $primaryHome = $homes->first();
+        $secondaryHome = $homes->get(1);
+        $primaryFeatureImage = $featureImageQuotes->get('primary_feature');
+        $secondaryFeatureImage = $featureImageQuotes->get('secondary_feature');
+        $quoteFeatureImage = $featureImageQuotes->get('quote_background');
+
+        $pastEvents = Program::query()
             ->pastProgram()
-            ->orderBy('date')
-            ->limit(1)
+            ->orderByDesc('date')
             ->get();
-        $futureevents = Program::query()
+        $futureEvents = Program::query()
             ->futureProgram()
             ->orderBy('date')
-            ->limit(3)
             ->get();
         $articles = Article::latest()
             ->where('published', true)
@@ -43,12 +50,39 @@ class Index extends Component
 
         return view('livewire.home.index')
             ->with('homes', $homes)
-            ->with('featureImageQuotes', $featureImageQuotes)
-            ->with('pastevents', $pastevents)
-            ->with('futureevents', $futureevents)
+            ->with('primaryHome', $primaryHome)
+            ->with('secondaryHome', $secondaryHome)
+            ->with('primaryFeatureImageUrl', $primaryFeatureImage?->url)
+            ->with('primaryFeatureImageAlt', $primaryFeatureImage?->alt)
+            ->with('secondaryFeatureImageUrl', $secondaryFeatureImage?->url)
+            ->with('quoteFeatureImageUrl', $quoteFeatureImage?->url)
+            ->with('quoteFeatureImageAlt', $quoteFeatureImage?->alt)
+            ->with('primaryHomeImage', $this->homeImageUrl($primaryHome, $primaryFeatureImage?->url))
+            ->with('secondaryHomeImage', $this->homeImageUrl($secondaryHome, $secondaryFeatureImage?->url))
+            ->with('pastEvents', $pastEvents)
+            ->with('futureEvents', $futureEvents)
             ->with('articles', $articles)
             ->with('pages', $pages)
             ->with('reviews', $reviews)
             ->layout('layouts.visitor');
+    }
+
+    private function homeImageUrl(?Home $home, ?string $fallback): ?string
+    {
+        $relatedImage = $home?->images->first();
+
+        if ($relatedImage instanceof Image) {
+            return $relatedImage->url;
+        }
+
+        if (blank($home?->image)) {
+            return $fallback;
+        }
+
+        if (Str::startsWith($home->image, ['http://', 'https://', '/'])) {
+            return $home->image;
+        }
+
+        return Storage::disk(Image::DISK)->url($home->image);
     }
 }

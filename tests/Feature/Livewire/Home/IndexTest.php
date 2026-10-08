@@ -127,24 +127,50 @@ class IndexTest extends TestCase
     }
 
     #[Test]
-    public function it_shows_upcoming_events_on_the_landing_page(): void
+    public function it_shows_all_past_and_upcoming_events_on_the_landing_page(): void
     {
-        $pastProgram = Program::factory()->create([
-            'title' => 'Past program',
-            'date' => now()->subDay(),
-        ]);
-        $upcomingProgram = Program::factory()->create([
-            'title' => 'Upcoming program',
-            'location' => 'Budapest',
-            'date' => now()->addDay(),
-        ]);
+        $pastPrograms = Program::factory()->count(2)->sequence(
+            [
+                'title' => 'Most recent past program',
+                'date' => now()->subDay(),
+            ],
+            [
+                'title' => 'Older past program',
+                'date' => now()->subDays(2),
+            ],
+        )->create();
+        $upcomingPrograms = Program::factory()->count(4)->sequence(
+            [
+                'title' => 'First upcoming program',
+                'location' => 'Budapest',
+                'date' => now()->addDay(),
+            ],
+            [
+                'title' => 'Second upcoming program',
+                'date' => now()->addDays(2),
+            ],
+            [
+                'title' => 'Third upcoming program',
+                'date' => now()->addDays(3),
+            ],
+            [
+                'title' => 'Fourth upcoming program',
+                'date' => now()->addDays(4),
+            ],
+        )->create();
 
         Livewire::test(Index::class)
-            ->assertViewHas('futureevents', fn ($programs) => $programs->contains($upcomingProgram))
-            ->assertViewHas('pastevents', fn ($programs) => $programs->contains($pastProgram))
-            ->assertSee('Upcoming program')
-            ->assertSee('Budapest')
-            ->assertSee('Past program');
+            ->assertViewHas('pastEvents', fn ($programs) => $programs->count() === 2
+                && $programs->contains($pastPrograms->first())
+                && $programs->contains($pastPrograms->last()))
+            ->assertViewHas('futureEvents', fn ($programs) => $programs->count() === 4
+                && $programs->contains($upcomingPrograms->first())
+                && $programs->contains($upcomingPrograms->last()))
+            ->assertSee('Most recent past program')
+            ->assertSee('Older past program')
+            ->assertSee('First upcoming program')
+            ->assertSee('Fourth upcoming program')
+            ->assertSee('Budapest');
     }
 
     #[Test]

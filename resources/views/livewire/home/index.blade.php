@@ -21,43 +21,6 @@
         </style>
     @endpush
 
-    @php
-        $featureImages = [
-            $featureImageQuotes->get('primary_feature'),
-            $featureImageQuotes->get('secondary_feature'),
-            $featureImageQuotes->get('quote_background')
-        ];
-
-        $homeImage = static function (?App\Models\Home $home, ?string $fallback): ?string {
-            $relatedImage = $home?->images->first();
-
-            if ($relatedImage instanceof \App\Models\Image) {
-                return $relatedImage->url;
-            }
-
-            $image = $home?->image;
-
-            if (blank($image)) {
-                return $fallback;
-            }
-
-            if (\Illuminate\Support\Str::startsWith($image, ['http://', 'https://', '/'])) {
-                return $image;
-            }
-
-            return \Illuminate\Support\Facades\Storage::disk('public')->url($image);
-        };
-
-        $primaryHome = $homes->first();
-        $secondaryHome = $homes->get(1);
-        $primaryFeatureImageUrl = $featureImages[0]?->url;
-        $secondaryFeatureImageUrl = $featureImages[1]?->url;
-        $quoteFeatureImageUrl = $featureImages[2]?->url;
-        $primaryHomeImage = $homeImage($primaryHome, $featureImages[0]?->url);
-        $secondaryHomeImage = $homeImage($secondaryHome, $featureImages[1]?->url);
-        $quoteBackgroundImage = $featureImageQuotes->get('quote_background');
-    @endphp
-
     <section
         class="relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden bg-gray-900 bg-cover bg-fixed bg-center px-6 py-24 text-center text-white"
         style="background-image: linear-gradient(rgba(17, 24, 39, .18), rgba(17, 24, 39, .28)) @if($primaryFeatureImageUrl), url('{{ $primaryFeatureImageUrl }}') @endif"
@@ -79,7 +42,7 @@
                 class="mx-auto mt-6 max-w-2xl text-lg font-light leading-8 text-white/90 transition duration-1000"
                 x-bind:class="visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'"
             >
-                {{ $featureImages[0]?->alt }}
+                {{ $primaryFeatureImageAlt }}
             </p>
             <div
                 class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row"
@@ -100,7 +63,7 @@
             <h2 class="text-3xl font-light uppercase tracking-wide text-gray-800 dark:text-white">{{ __('Programs') }}</h2>
             <div class="mx-auto mt-5 h-0.5 w-16 bg-[#00aaba]"></div>
 
-                <div class="mt-10 overflow-hidden bg-white shadow-sm ring-1 ring-gray-200 dark:bg-gray-800 dark:ring-gray-700" x-data="{ expanded: false }">
+                <div class="mt-10 overflow-hidden bg-white shadow-sm ring-1 ring-gray-200 dark:bg-gray-800 dark:ring-gray-700">
                     <table class="w-full border-collapse text-left text-sm sm:text-base">
                         <thead class="bg-[#00aaba] text-xs uppercase tracking-wide text-white">
                             <tr>
@@ -110,48 +73,49 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-                            @foreach($pastevents as $index => $pastevent)
-                                <tr class="transition hover:bg-gray-50 dark:hover:bg-gray-700/60" x-show="expanded || {{ $index }} < 3" x-cloak>
-                                    <td class="px-4 py-4 text-gray-600 dark:text-gray-300 sm:px-8">{{ $pastevent->date->translatedFormat('Y F d. H:i') }}</td>
+                            @if($pastEvents->isNotEmpty())
+                                <tr class="border-gray-50 dark:bg-gray-500">
+                                    <th colspan="3" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300 sm:px-8">{{ __('Past programs') }}</th>
+                                </tr>
+                            @endif
+                            @foreach($pastEvents as $pastEvent)
+                                <tr class="transition hover:bg-gray-50 dark:hover:bg-gray-700/60" wire:key="past-program-{{ $pastEvent->id }}">
+                                    <td class="px-4 py-4 text-gray-600 dark:text-gray-300 sm:px-8">{{ $pastEvent->date->translatedFormat('Y F d. H:i') }}</td>
                                     <td class="px-4 py-4 sm:px-8">
-                                        <a href="{{ route('programs.show', ['program' => $pastevent]) }}" class="font-medium text-[#00aaba] hover:text-[#008f9d]">
-                                            {{ $pastevent->title }}
+                                        <a href="{{ route('programs.show', ['program' => $pastEvent]) }}" class="font-medium text-[#00aaba] hover:text-[#008f9d]">
+                                            {{ $pastEvent->title }}
                                         </a>
-                                        @if($pastevent->location)
-                                            <span class="mt-1 block text-sm text-gray-500 dark:text-gray-400 sm:hidden">{{ $pastevent->location }}</span>
+                                        @if($pastEvent->location)
+                                            <span class="mt-1 block text-sm text-gray-500 dark:text-gray-400 sm:hidden">{{ $pastEvent->location }}</span>
                                         @endif
                                     </td>
-                                    <td class="hidden px-4 py-4 text-gray-600 dark:text-gray-300 sm:table-cell sm:px-8">{{ $pastevent->location }}</td>
-                                </tr>
-                                <tr>
-                                    <td class="px-4 py-4 sm:px-8">
-                                        <span class="mt-1 block text-sm text-gray-500 dark:text-gray-400 sm:hidden">............</span>
-                                    </td>
+                                    <td class="hidden px-4 py-4 text-gray-600 dark:text-gray-300 sm:table-cell sm:px-8">{{ $pastEvent->location }}</td>
                                 </tr>
                             @endforeach
-                            @foreach($futureevents as $index => $futureevent)
-                                <tr class="transition hover:bg-gray-50 dark:hover:bg-gray-700/60" x-show="expanded || {{ $index }} < 3" x-cloak>
-                                    <td class="px-4 py-4 text-gray-600 dark:text-gray-300 sm:px-8">{{ $futureevent->date->translatedFormat('Y F d. H:i') }}</td>
+                            @if($futureEvents->isNotEmpty())
+                                <tr class="border-gray-50 dark:bg-gray-500">
+                                    <th colspan="3" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300 sm:px-8">{{ __('Upcoming programs') }}</th>
+                                </tr>
+                            @endif
+                            @foreach($futureEvents as $futureEvent)
+                                <tr class="transition hover:bg-gray-50 dark:hover:bg-gray-700/60" wire:key="future-program-{{ $futureEvent->id }}">
+                                    <td class="px-4 py-4 text-gray-600 dark:text-gray-300 sm:px-8">{{ $futureEvent->date->translatedFormat('Y F d. H:i') }}</td>
                                     <td class="px-4 py-4 sm:px-8">
-                                        <a href="{{ route('programs.show', ['program' => $futureevent]) }}" class="font-medium text-[#00aaba] hover:text-[#008f9d]">
-                                            {{ $futureevent->title }}
+                                        <a href="{{ route('programs.show', ['program' => $futureEvent]) }}" class="font-medium text-[#00aaba] hover:text-[#008f9d]">
+                                            {{ $futureEvent->title }}
                                         </a>
-                                        @if($futureevent->location)
-                                            <span class="mt-1 block text-sm text-gray-500 dark:text-gray-400 sm:hidden">{{ $futureevent->location }}</span>
+                                        @if($futureEvent->location)
+                                            <span class="mt-1 block text-sm text-gray-500 dark:text-gray-400 sm:hidden">{{ $futureEvent->location }}</span>
                                         @endif
                                     </td>
-                                    <td class="hidden px-4 py-4 text-gray-600 dark:text-gray-300 sm:table-cell sm:px-8">{{ $futureevent->location }}</td>
+                                    <td class="hidden px-4 py-4 text-gray-600 dark:text-gray-300 sm:table-cell sm:px-8">{{ $futureEvent->location }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
 
                     <div class="border-t border-gray-100 px-4 py-4 text-center dark:border-gray-700">
-                        @if(($futureevents->count() + $pastevents->count()) > 3)
-                            <button type="button" class="text-sm font-semibold uppercase tracking-wide text-[#00aaba]" x-on:click="expanded = ! expanded" x-text="expanded ? '{{ __('Less Program') }}' : '{{ __('More Programs') }}'"></button>
-                        @else
-                            <a href="{{ route('programs.index') }}" class="text-sm font-semibold uppercase tracking-wide text-[#00aaba]">{{ __('All Program') }}</a>
-                        @endif
+                        <a href="{{ route('programs.index') }}" class="text-sm font-semibold uppercase tracking-wide text-[#00aaba]">{{ __('All Program') }}</a>
                     </div>
                 </div>
         </div>
@@ -300,7 +264,7 @@
         aria-label="{{ __('Quiet natural image') }}"
     >
         <blockquote class="max-w-4xl text-3xl font-light leading-snug sm:text-5xl">
-            {{ $featureImages[2]?->alt }}
+            {{ $quoteFeatureImageAlt }}
         </blockquote>
     </section>
 
