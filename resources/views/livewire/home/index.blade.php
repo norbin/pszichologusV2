@@ -115,7 +115,7 @@
                     </table>
 
                     <div class="border-t border-gray-100 px-4 py-4 text-center dark:border-gray-700">
-                        <a href="{{ route('programs.index') }}" class="text-sm font-semibold uppercase tracking-wide text-[#00aaba]">{{ __('All Program') }}</a>
+                        <a href="{{ route('programs.index') }}" class="text-sm font-semibold uppercase tracking-wide text-[#00aaba]">{{ __('Details') }}</a>
                     </div>
                 </div>
         </div>

@@ -16,13 +16,15 @@ class Show extends Component
         $this->program = $program->load(['user', 'images', 'seo']);
     }
 
-    public function subscribe(): mixed
+    public function subscribe(): void
     {
         if ($this->program->date->isPast()) {
             session()->flash('message', __('This program has already passed.'));
             session()->flash('message-type', 'danger');
 
-            return redirect()->route('programs.show', ['program' => $this->program]);
+            $this->redirectRoute('programs.show', ['program' => $this->program]);
+
+            return;
         }
 
         if (auth()->check()) {
@@ -32,7 +34,9 @@ class Show extends Component
                 session()->flash('message', __('Please verify your email address before subscribing to this program.'));
                 session()->flash('message-type', 'danger');
 
-                return redirect()->route('filament.account.auth.email-verification.prompt');
+                $this->redirectRoute('filament.account.auth.email-verification.prompt');
+
+                return;
             }
 
             $result = $user->subscribeProgram($this->program);
@@ -41,28 +45,24 @@ class Show extends Component
                 Log::info(':user subscribed to program :id', ['id' => $this->program->id, 'user' => $user->id]);
                 session()->flash('flash.banner', __('You are now subscribed to this program'));
                 event(new ProgramSubscriber($this->program, $user));
-
-                return redirect()->route('programs.show', ['program' => $this->program]);
             } else {
                 Log::info(':user already subscribed to program :id', ['id' => $this->program->id, 'user' => $user->id]);
                 session()->flash('flash.banner', __('You are already subscribed to this program'));
-
-                return redirect()->route('programs.show', ['program' => $this->program]);
             }
         } else {
             session()->flash('message', __('You need to be logged in to subscribe to this program.'));
             session()->flash('message-type', 'danger');
 
-            return redirect(request()->header('Referer')); // Refresh the current page
+            $this->redirect(request()->header('Referer'));
         }
     }
 
     public function render()
     {
-        $isSubscribable = ! $this->program->date->isPast();
         $isSubscribed = auth()->user()?->subscriptions()
             ->where('program_id', $this->program->id)
             ->exists() ?? false;
+        $isSubscribable = ! $this->program->date->isPast() && ! $isSubscribed;
 
         return view('livewire.program.show')->with([
             'calendarUrl' => $this->calendarUrl(),

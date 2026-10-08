@@ -125,7 +125,10 @@ class ProgramTest extends TestCase
         Livewire::test(Show::class, ['program' => $program])
             ->call('subscribe')
             ->assertHasNoErrors()
-            ->assertRedirect(route('programs.show', $program));
+            ->assertNoRedirect()
+            ->assertSee(__('You are already subscribed to this program'))
+            ->assertSee(__('Add to Calendar'))
+            ->assertDontSee(__('Subscribe'));
 
         $this->assertDatabaseHas('subscriptions', ['program_id' => $program->id, 'user_id' => $user->id]);
         $this->assertCount(1, SubscriptionModel::all());
@@ -151,7 +154,9 @@ class ProgramTest extends TestCase
         Livewire::test(Show::class, ['program' => $program])
             ->call('subscribe')
             ->assertHasNoErrors()
-            ->assertRedirect(route('programs.show', $program));
+            ->assertNoRedirect()
+            ->assertSee(__('You are already subscribed to this program'))
+            ->assertDontSee(__('Subscribe'));
 
         $this->assertDatabaseHas('subscriptions', [
             'user_id' => $user->id,
@@ -175,8 +180,9 @@ class ProgramTest extends TestCase
 
         Livewire::test(Show::class, ['program' => $program])
             ->call('subscribe')
-            ->assertSessionHas('flash.banner', __('You are already subscribed to this program'))
-            ->assertRedirect(route('programs.show', $program));
+            ->assertNoRedirect()
+            ->assertSee(__('You are already subscribed to this program'))
+            ->assertDontSee(__('Subscribe'));
 
         $this->assertEquals(1, SubscriptionModel::where('user_id', $user->id)->where('program_id', $program->id)->count());
     }
