@@ -35,6 +35,7 @@ class RegistrationTest extends TestCase
         Event::fake([FilamentRegistered::class]);
         Role::factory()->user()->create();
         Filament::setCurrentPanel(Filament::getPanel('account'));
+        session()->put('url.intended', url('/admin'));
 
         Livewire::test(Register::class)
             ->fillForm([
@@ -45,7 +46,7 @@ class RegistrationTest extends TestCase
             ])
             ->call('register')
             ->assertHasNoFormErrors()
-            ->assertRedirect(route('home.index'));
+            ->assertRedirect(route('home'));
 
         $this->assertAuthenticated();
         $this->assertDatabaseHas(User::class, [
@@ -73,7 +74,7 @@ class RegistrationTest extends TestCase
             ])
             ->call('register')
             ->assertHasNoFormErrors()
-            ->assertRedirect(route('home.index'));
+            ->assertRedirect(route('home'));
 
         $user = User::query()->where('email', 'test@example.com')->firstOrFail();
 
@@ -99,7 +100,7 @@ class RegistrationTest extends TestCase
             ])
             ->call('register')
             ->assertHasNoFormErrors()
-            ->assertRedirect(route('home.index'));
+            ->assertRedirect(route('home'));
 
         $user = User::query()->where('email', 'test@example.com')->firstOrFail();
 
