@@ -1,0 +1,64 @@
+
+name: Refresh after pull origin
+
+on:
+  workflow_dispatch:
+
+jobs:
+  refresh:
+    name: Refresh Laravel production
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          ssh-keyscan -T 10 -t ed25519 "$SSH_HOST" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+          ssh-keygen -lf ~/.ssh/known_hosts
+
+      - name: Refresh after pull origin
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          ssh -o BatchMode=yes "$SSH_USER@$SSH_HOST" 'bash -se' <<'REMOTE'
+            set -Eeuo pipefail
+
+            cd ~/project-v2/src/pszichologusV2
+
+            echo "== Pull origin/main =="
+            git fetch origin main
+            git switch main
+            git pull --ff-only origin main
+
+            echo "== Build frontend assets =="
+            npm ci
+            npm run build
+
+            echo "== Restart Docker container =="
+            docker restart ubuntu-pszichologus-v2
+
+            echo "== Clear Laravel caches =="
+            docker exec ubuntu-pszichologus-v2 \
+              php artisan optimize:clear
+
+            echo "== Reload Laravel Octane =="
+            docker exec ubuntu-pszichologus-v2 \
+              php artisan octane:reload
+
+            echo "== Restart Supervisor processes =="
+            docker exec ubuntu-pszichologus-v2 \
+              supervisorctl restart all
+
+            echo "== Deployment completed =="
+          REMOTE
