@@ -8,10 +8,10 @@
         :description="__('Send a message or find the current consultation times, prices, and location.')"
     >
         <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <form wire:submit="save" class="space-y-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+            <form wire:submit="save" class="space-y-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-900" x-data="{ accepted: false }">
                 <input
                     type="text"
-                    wire:model="website"
+                    wire:model="form.website"
                     class="hidden"
                     tabindex="-1"
                     autocomplete="off"
@@ -28,9 +28,15 @@
                     <x-textarea wire:model="form.message" id="message" class="min-h-40 w-full" />
                 </x-form-field>
 
+                <label class="flex items-start gap-3 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                    <input type="checkbox" class="mt-1 rounded border-gray-300 text-[#00aaba] focus:ring-[#00aaba]" x-model="accepted">
+                    <span>{{ __('By using this form, I agree that my data will be processed in accordance with the privacy notice.') }}</span>
+                </label>
+
                 <button
                     class="inline-flex items-center justify-center gap-2 rounded-md bg-gray-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70 dark:bg-white dark:text-gray-950 dark:hover:bg-teal-100 dark:focus:ring-offset-gray-900"
                     type="submit"
+                    x-bind:disabled="! accepted"
                     wire:loading.attr="disabled"
                     wire:target="save"
                 >
@@ -85,7 +91,7 @@
                 </div>
                 <div class="flex items-start gap-3">
                     <x-icons.envelope />
-                    <span>Balansz Egészségfejlesztő Központ, 2. kerület Kút utca 3 fsz. 4</span>
+                    <span>{{ __('Balansz Health Development Centre, Kút Street 3, Ground Floor 4, District 2') }}</span>
                 </div>
             </div>
 

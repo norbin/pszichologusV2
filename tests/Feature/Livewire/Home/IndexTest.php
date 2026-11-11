@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Livewire\Home;
 
+use App\Events\ContactMessages;
 use App\Livewire\Home\Index;
 use App\Livewire\Home\ThemeSwitcher;
 use App\Models\Article;
@@ -12,6 +13,7 @@ use App\Models\Program;
 use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
@@ -33,6 +35,27 @@ class IndexTest extends TestCase
     {
         Livewire::test(Index::class)
             ->assertStatus(200);
+    }
+
+    #[Test]
+    public function it_submits_the_contact_form(): void
+    {
+        Event::fake();
+
+        Livewire::test(Index::class)
+            ->set('form.name', 'John Doe')
+            ->set('form.email', 'john@doe.com')
+            ->set('form.message', 'Homepage message')
+            ->call('save')
+            ->assertRedirect(route('home'));
+
+        $this->assertDatabaseHas('contacts', [
+            'name' => 'John Doe',
+            'email' => 'john@doe.com',
+            'message' => 'Homepage message',
+        ]);
+
+        Event::assertDispatched(ContactMessages::class);
     }
 
     #[Test]
@@ -192,6 +215,22 @@ class IndexTest extends TestCase
     }
 
     #[Test]
+    public function it_alternates_article_content_and_images_on_desktop(): void
+    {
+        Storage::fake(Image::DISK);
+
+        $firstArticle = Article::factory()->create(['published' => true]);
+        $secondArticle = Article::factory()->create(['published' => true]);
+        Image::factory()->forImageable($firstArticle)->create();
+        Image::factory()->forImageable($secondArticle)->create();
+
+        Livewire::test(Index::class)
+            ->assertSeeHtml('class="border-r-4 border-[#00aaba] bg-white p-8 shadow-sm dark:bg-gray-950"')
+            ->assertSeeHtml('class="border-r-4 border-[#00aaba] bg-white p-8 shadow-sm dark:bg-gray-950 md:order-2"')
+            ->assertSeeHtml('class="block overflow-hidden shadow-sm md:order-1"');
+    }
+
+    #[Test]
     public function it_excludes_unpublished_articles_and_pages_from_the_landing_page(): void
     {
         $publishedArticle = Article::factory()->create([
@@ -236,6 +275,22 @@ class IndexTest extends TestCase
             ->assertSee('Featured page headline')
             ->assertSee('Featured page content for the landing page section')
             ->assertSee(route('pages.show', ['page' => $page]));
+    }
+
+    #[Test]
+    public function it_alternates_landing_page_section_content_and_images_on_desktop(): void
+    {
+        Storage::fake(Image::DISK);
+
+        $firstPage = Page::factory()->create(['published' => true]);
+        $secondPage = Page::factory()->create(['published' => true]);
+        Image::factory()->forImageable($firstPage)->create();
+        Image::factory()->forImageable($secondPage)->create();
+
+        Livewire::test(Index::class)
+            ->assertSeeHtml('class="space-y-6"')
+            ->assertSeeHtml('class="space-y-6 md:order-2"')
+            ->assertSeeHtml('class="w-full object-cover shadow-sm md:order-1"');
     }
 
     #[Test]

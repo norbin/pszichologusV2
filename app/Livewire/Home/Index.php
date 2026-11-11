@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Home;
 
+use App\Events\ContactMessages;
+use App\Livewire\Forms\ContactForm;
 use App\Models\Article;
 use App\Models\FeatureImage;
 use App\Models\Home;
@@ -15,6 +17,29 @@ use Livewire\Component;
 
 class Index extends Component
 {
+    public ContactForm $form;
+
+    public function save()
+    {
+        $contact = $this->form->store();
+
+        if (! $contact->exists) {
+            // Honeypot submission: show a fake success response.
+            session()->flash(
+                'flash.banner',
+                __('Your message has been sent successfully.')
+            );
+
+            return redirect(route('home'));
+        }
+
+        event(new ContactMessages($contact));
+
+        session()->flash('flash.banner', __('Your message has been sent successfully.'));
+
+        return redirect(route('home'));
+    }
+
     public function render(): mixed
     {
         $homes = Home::with('images')->get();
@@ -33,7 +58,9 @@ class Index extends Component
             ->futureProgram()
             ->orderBy('date')
             ->get();
-        $articles = Article::latest()
+        $articles = Article::query()
+            ->with('images')
+            ->latest()
             ->where('published', true)
             ->limit(5)
             ->get();

@@ -192,22 +192,34 @@
                     <div class="mx-auto mt-5 h-0.5 w-16 bg-[#00aaba]"></div>
                 </div>
 
-                <div class="mt-10 grid gap-8 md:grid-cols-2">
+                <div class="mt-10 space-y-16">
                     @foreach($articles as $article)
-                        <article class="border-r-4 border-[#00aaba] bg-white p-8 shadow-sm dark:bg-gray-950" wire:key="article-section-{{ $article->id }}">
-                            <h3 class="text-2xl font-light leading-tight text-gray-900 dark:text-white">
-                                <a href="{{ route('articles.show', ['article' => $article]) }}" class="transition hover:text-[#00aaba]">
-                                    {{ $article->title }}
+                        @php
+                            $image = $article->images->first();
+                        @endphp
+
+                        <article class="grid items-center gap-10 md:grid-cols-2" wire:key="article-section-{{ $article->id }}">
+                            <div @class(['border-r-4 border-[#00aaba] bg-white p-8 shadow-sm dark:bg-gray-950', 'md:order-2' => $loop->even])>
+                                <h3 class="text-2xl font-light leading-tight text-gray-900 dark:text-white">
+                                    <a href="{{ route('articles.show', ['article' => $article]) }}" class="transition hover:text-[#00aaba]">
+                                        {{ $article->title }}
+                                    </a>
+                                </h3>
+                                <p class="mt-5 leading-8 text-gray-600 dark:text-gray-300">
+                                    <x-typography>
+                                        {!! $article->content->words(38) !!}
+                                    </x-typography>
+                                </p>
+                                <a href="{{ route('articles.show', ['article' => $article]) }}" class="mt-6 inline-flex text-sm font-semibold uppercase tracking-wide text-[#00aaba] hover:text-[#008f9d]">
+                                    {{ __('Next') }}
                                 </a>
-                            </h3>
-                            <p class="mt-5 leading-8 text-gray-600 dark:text-gray-300">
-                                <x-typography>
-                                    {!! $article->content->words(38) !!}
-                                </x-typography>
-                            </p>
-                            <a href="{{ route('articles.show', ['article' => $article]) }}" class="mt-6 inline-flex text-sm font-semibold uppercase tracking-wide text-[#00aaba] hover:text-[#008f9d]">
-                                {{ __('Next') }}
-                            </a>
+                            </div>
+
+                            @if($image)
+                                <a href="{{ route('articles.show', ['article' => $article]) }}" @class(['block overflow-hidden shadow-sm', 'md:order-1' => $loop->even])>
+                                    <img src="{{ $image->url }}" alt="{{ $image->name }}" class="aspect-[16/9] w-full object-cover">
+                                </a>
+                            @endif
                         </article>
                     @endforeach
                 </div>
@@ -228,31 +240,32 @@
     ></section>
 
     @if($pages->isNotEmpty())
-
         <section class="bg-gray-100 px-6 py-20 dark:bg-gray-900">
-            <div class="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2">
+            <div class="mx-auto max-w-6xl space-y-20">
                 @foreach($pages as $page)
                     @php
                         $image = $page->images->first();
                     @endphp
-                    <div class="space-y-6">
-                        <h2 class="text-3xl font-light leading-tight text-gray-900 dark:text-white">
-                            {{ $page->title }}
-                        </h2>
-                        <p class="text-base leading-8 text-gray-600 dark:text-gray-300">
-                            <x-typography>
-                                {!! $page->content->words(38) !!}
-                            </x-typography>
-                        </p>
-                        <a href="{{ route('pages.show', ['page' => $page]) }}" class="inline-flex border-2 border-[#00aaba] bg-[#00aaba] px-8 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#008f9d]">
-                            {{ __('Next') }}
-                        </a>
+                    <div class="grid items-center gap-12 md:grid-cols-2" wire:key="page-section-{{ $page->id }}">
+                        <div @class(['space-y-6', 'md:order-2' => $loop->even])>
+                            <h2 class="text-3xl font-light leading-tight text-gray-900 dark:text-white">
+                                {{ $page->title }}
+                            </h2>
+                            <p class="text-base leading-8 text-gray-600 dark:text-gray-300">
+                                <x-typography>
+                                    {!! $page->content->words(38) !!}
+                                </x-typography>
+                            </p>
+                            <a href="{{ route('pages.show', ['page' => $page]) }}" class="inline-flex border-2 border-[#00aaba] bg-[#00aaba] px-8 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#008f9d]">
+                                {{ __('Next') }}
+                            </a>
+                        </div>
+                        @if($image)
+                            <img src="{{ $image->url }}" alt="{{ $image->name }}" @class(['w-full object-cover shadow-sm', 'md:order-1' => $loop->even])>
+                        @elseif($primaryFeatureImageUrl)
+                            <img src="{{ $primaryFeatureImageUrl }}" alt="{{ __('Self-knowledge group illustration') }}" @class(['w-full object-cover shadow-sm', 'md:order-1' => $loop->even])>
+                        @endif
                     </div>
-                    @if($image)
-                        <img src="{{ $image->url }}" alt="{{ $image->name }}" class="w-full object-cover shadow-sm">
-                    @elseif($primaryFeatureImageUrl)
-                        <img src="{{ $primaryFeatureImageUrl }}" alt="{{ __('Self-knowledge group illustration') }}" class="w-full object-cover shadow-sm">
-                    @endif
                 @endforeach
             </div>
         </section>
@@ -352,26 +365,42 @@
                     </div>
                 </div>
 
-                <form action="{{ route('contact') }}" class="space-y-4 md:col-span-2" x-data="{ accepted: false }">
+                <form wire:submit="save" class="space-y-4 md:col-span-2" x-data="{ accepted: false }">
+                    <input
+                        type="text"
+                        wire:model="form.website"
+                        class="hidden"
+                        tabindex="-1"
+                        autocomplete="off"
+                    />
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div>
                             <label for="home-name" class="block text-sm font-semibold text-gray-800 dark:text-gray-200">{{ __('Name') }}</label>
-                            <input id="home-name" type="text" class="mt-2 w-full border-gray-300 bg-white px-4 py-3 text-gray-900 shadow-sm focus:border-[#00aaba] focus:ring-[#00aaba] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                            <input id="home-name" type="text" wire:model="form.name" autocomplete="name" class="mt-2 w-full border-gray-300 bg-white px-4 py-3 text-gray-900 shadow-sm focus:border-[#00aaba] focus:ring-[#00aaba] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                            @error('form.name')
+                                <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div>
                             <label for="home-email" class="block text-sm font-semibold text-gray-800 dark:text-gray-200">{{ __('E-mail') }}</label>
-                            <input id="home-email" type="email" class="mt-2 w-full border-gray-300 bg-white px-4 py-3 text-gray-900 shadow-sm focus:border-[#00aaba] focus:ring-[#00aaba] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                            <input id="home-email" type="email" wire:model="form.email" autocomplete="email" class="mt-2 w-full border-gray-300 bg-white px-4 py-3 text-gray-900 shadow-sm focus:border-[#00aaba] focus:ring-[#00aaba] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                            @error('form.email')
+                                <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                            @enderror
                         </div>
                     </div>
                     <div>
                         <label for="home-message" class="block text-sm font-semibold text-gray-800 dark:text-gray-200">{{ __('Message') }}</label>
-                        <textarea id="home-message" rows="6" class="mt-2 w-full border-gray-300 bg-white px-4 py-3 text-gray-900 shadow-sm focus:border-[#00aaba] focus:ring-[#00aaba] dark:border-gray-700 dark:bg-gray-800 dark:text-white"></textarea>
+                        <textarea id="home-message" rows="6" wire:model="form.message" class="mt-2 w-full border-gray-300 bg-white px-4 py-3 text-gray-900 shadow-sm focus:border-[#00aaba] focus:ring-[#00aaba] dark:border-gray-700 dark:bg-gray-800 dark:text-white"></textarea>
+                        @error('form.message')
+                            <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                        @enderror
                     </div>
                     <label class="flex items-start gap-3 text-sm leading-6 text-gray-600 dark:text-gray-300">
                         <input type="checkbox" class="mt-1 rounded border-gray-300 text-[#00aaba] focus:ring-[#00aaba]" x-model="accepted">
                         <span>{{ __('By using this form, I agree that my data will be processed in accordance with the privacy notice.') }}</span>
                     </label>
-                    <button type="submit" class="border-2 border-[#00aaba] bg-[#00aaba] px-8 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#008f9d] disabled:cursor-not-allowed disabled:opacity-50" x-bind:disabled="! accepted">
+                    <button type="submit" class="border-2 border-[#00aaba] bg-[#00aaba] px-8 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#008f9d] disabled:cursor-not-allowed disabled:opacity-50" x-bind:disabled="! accepted" wire:loading.attr="disabled" wire:target="save">
                         {{ __('Send') }}
                     </button>
                 </form>
