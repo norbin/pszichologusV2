@@ -52,13 +52,13 @@ jobs:
             docker exec ubuntu-pszichologus-v2 \
               php artisan optimize:clear
 
-            echo "== Reload Laravel Octane =="
-            docker exec ubuntu-pszichologus-v2 \
-              php artisan octane:reload
-
             echo "== Restart Supervisor processes =="
             docker exec ubuntu-pszichologus-v2 \
-              supervisorctl restart all
+            supervisorctl restart all
+
+            echo "== Check Supervisor status =="
+            docker exec ubuntu-pszichologus-v2 \
+            supervisorctl status
 
             echo "== Deployment completed =="
           REMOTE
