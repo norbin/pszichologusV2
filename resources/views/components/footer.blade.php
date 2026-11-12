@@ -5,7 +5,9 @@
         </x-nav-link>
 
         <section class="flex flex-col items-center gap-4 md:flex-row md:gap-6">
-            <h2 class="text-xl font-light text-gray-900 dark:text-white md:text-2xl">{{ __('Gáti Szilvia | 06 70 617 9465') }}</h2>
+            <h2 class="text-xl font-light text-gray-900 dark:text-white md:text-2xl">
+                <a href="tel:+36706179465" class="font-semibold text-teal-700 hover:text-teal-900 dark:text-teal-300 dark:hover:text-teal-100">06 70 617 9465</a>
+            </h2>
         </section>
     </div>
 </footer>
