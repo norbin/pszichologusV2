@@ -1,0 +1,140 @@
+
+name: Check application health
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 16 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-health
+  cancel-in-progress: false
+
+jobs:
+  health:
+    name: Laravel production health
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Run production health checks
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          ssh -o BatchMode=yes \
+              -o StrictHostKeyChecking=yes \
+              -o ConnectTimeout=10 \
+              "$SSH_USER@$SSH_HOST" 'bash -se' <<'REMOTE'
+            set -Eeuo pipefail
+
+            APP=ubuntu-pszichologus-v2
+            DB=mysql-pszichologus-v2
+            failures=0
+
+            check() {
+              local name="$1"
+              shift
+
+              echo "::group::$name"
+
+              if "$@"; then
+                echo "PASS: $name"
+              else
+                echo "FAIL: $name"
+                failures=$((failures + 1))
+              fi
+
+              echo "::endgroup::"
+            }
+
+            container_running() {
+              local state
+              state=$(docker inspect \
+                --format '{{.State.Running}}' "$1")
+              [[ "$state" == "true" ]]
+            }
+
+            check_supervisor() {
+              docker exec "$APP" supervisorctl status
+            }
+
+            check_octane() {
+              docker exec "$APP" \
+                curl -fsS --max-time 10 \
+                -o /dev/null http://127.0.0.1:8000/
+            }
+
+            check_mysql() {
+              docker exec "$APP" php artisan db:show \
+                --no-interaction >/dev/null
+            }
+
+            check_laravel() {
+              docker exec "$APP" php artisan about \
+                --only=environment \
+                --no-interaction
+            }
+
+            check_disk() {
+              local usage
+              usage=$(df -P / | awk 'NR==2 {
+                gsub(/%/, "", $5); print $5
+              }')
+              echo "Root disk usage: ${usage}%"
+              (( usage < 90 ))
+            }
+
+            echo "=== Docker containers ==="
+            docker ps --format \
+              'table {{.Names}}\t{{.Status}}'
+
+            check "Laravel container" \
+              container_running "$APP"
+
+            check "MySQL container" \
+              container_running "$DB"
+
+            if container_running "$APP"; then
+              check "Supervisor status" check_supervisor
+              check "Octane HTTP" check_octane
+              check "MySQL connection" check_mysql
+              check "Laravel bootstrap" check_laravel
+            fi
+
+            check "Root disk space" check_disk
+
+            echo "=== Container resources ==="
+            docker stats --no-stream \
+              --format \
+              'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}' \
+              "$APP" "$DB" || true
+
+            echo "=== Health summary ==="
+            echo "Failed checks: $failures"
+
+            if (( failures > 0 )); then
+              exit 1
+            fi
+
+            echo "Production health: OK"
+          REMOTE
