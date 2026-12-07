@@ -64,7 +64,28 @@ class ProgramTest extends TestCase
 
         Livewire::test(Index::class)
             ->assertSee($publishedProgram->title)
-            ->assertDontSee($unpublishedProgram->title);
+            ->assertSee(route('programs.show', $publishedProgram))
+            ->assertDontSee($unpublishedProgram->title)
+            ->assertDontSee(route('programs.show', $unpublishedProgram));
+
+        $this->get(route('programs.show', $unpublishedProgram))->assertForbidden();
+    }
+
+    #[Test]
+    public function shows_published_past_programs_when_no_upcoming_programs_exist(): void
+    {
+        $older = Program::factory()->create(['title' => 'Older event', 'published' => true, 'date' => now()->subDays(3)]);
+        $recent = Program::factory()->create(['title' => 'Recent event', 'published' => true, 'date' => now()->subDay()]);
+        $draft = Program::factory()->create(['title' => 'Draft event', 'published' => false, 'date' => now()->subDay()]);
+        Program::factory()->create(['title' => 'Future draft', 'published' => false, 'date' => now()->addDay()]);
+
+        Livewire::test(Index::class)
+            ->assertSee(__('There are no active programs.'))
+            ->assertSee(__('Past programs'))
+            ->assertSeeInOrder([$recent->title, $older->title])
+            ->assertSee(route('programs.show', $recent))
+            ->assertDontSee($draft->title)
+            ->assertDontSee(route('programs.show', $draft));
     }
 
     #[Test]

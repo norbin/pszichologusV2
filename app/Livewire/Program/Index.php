@@ -12,7 +12,7 @@ class Index extends Component
     public function mount()
     {
         $this->programs = Program::with('images')
-            ->where('published', true)
+            ->published()
             ->futureProgram()
             ->latest()
             ->get();
@@ -20,8 +20,12 @@ class Index extends Component
 
     public function render()
     {
+        $pastPrograms = $this->programs->isEmpty()
+            ? Program::with('images')->published()->pastProgram()->orderByDesc('date')->get()
+            : collect();
+
         return view('livewire.program.index')
-            ->with(['programs' => $this->programs])
+            ->with(['programs' => $this->programs, 'pastPrograms' => $pastPrograms])
             ->layout('layouts.visitor');
     }
 }

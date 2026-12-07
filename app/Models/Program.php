@@ -83,9 +83,9 @@ class Program extends Model implements Sitemapable
         });
     }
 
-    public function scopePublished($query)
+    public function scopePublished(Builder $query): Builder
     {
-        return $query->where('is_published', true);
+        return $query->where('published', true);
     }
 
     public function toSitemapTag(): Url|string|array

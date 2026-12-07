@@ -197,6 +197,23 @@ class IndexTest extends TestCase
     }
 
     #[Test]
+    public function it_excludes_unpublished_programs_and_their_links(): void
+    {
+        $published = Program::factory()->create(['title' => 'Published event', 'published' => true, 'date' => now()->addDay()]);
+        $pastDraft = Program::factory()->create(['title' => 'Past draft event', 'published' => false, 'date' => now()->subDay()]);
+        $futureDraft = Program::factory()->create(['title' => 'Future draft event', 'published' => false, 'date' => now()->addDay()]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee($published->title)
+            ->assertSee(route('programs.show', $published))
+            ->assertDontSee($pastDraft->title)
+            ->assertDontSee(route('programs.show', $pastDraft))
+            ->assertDontSee($futureDraft->title)
+            ->assertDontSee(route('programs.show', $futureDraft));
+    }
+
+    #[Test]
     public function it_shows_articles_on_the_landing_page(): void
     {
         $article = Article::factory()->create([

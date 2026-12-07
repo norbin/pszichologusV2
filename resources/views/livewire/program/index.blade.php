@@ -12,10 +12,13 @@
             <p class="rounded-lg border border-dashed border-gray-300 p-8 text-center text-gray-600 dark:border-gray-700 dark:text-gray-300">
                 {{ __('There are no active programs.') }}
             </p>
+            @if($pastPrograms->isNotEmpty())
+                <h2 class="mt-8 text-2xl font-semibold text-gray-950 dark:text-white">{{ __('Past programs') }}</h2>
+            @endif
         @endif
 
         <div class="grid gap-6 lg:grid-cols-2">
-            @foreach($programs as $program)
+            @foreach($programs->isEmpty() ? $pastPrograms : $programs as $program)
                 @php
                     $image = $program->images->first();
                 @endphp

@@ -51,10 +51,12 @@ class Index extends Component
         $quoteFeatureImage = $featureImageQuotes->get('quote_background');
 
         $pastEvents = Program::query()
+            ->published()
             ->pastProgram()
             ->orderByDesc('date')
             ->get();
         $futureEvents = Program::query()
+            ->published()
             ->futureProgram()
             ->orderBy('date')
             ->get();
