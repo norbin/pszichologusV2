@@ -38,6 +38,28 @@ class IndexTest extends TestCase
     }
 
     #[Test]
+    public function visitor_layout_includes_google_analytics_when_configured(): void
+    {
+        config()->set('services.google_analytics.measurement_id', 'G-P7R3SW97HJ');
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('https://www.googletagmanager.com/gtag/js?id=G-P7R3SW97HJ', false)
+            ->assertSee("gtag('config', 'G-P7R3SW97HJ')", false);
+    }
+
+    #[Test]
+    public function visitor_layout_omits_google_analytics_when_not_configured(): void
+    {
+        config()->set('services.google_analytics.measurement_id', null);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('googletagmanager.com/gtag/js', false)
+            ->assertDontSee('window.dataLayer', false);
+    }
+
+    #[Test]
     public function it_submits_the_contact_form(): void
     {
         Event::fake();
