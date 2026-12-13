@@ -42,7 +42,7 @@ class Index extends Component
 
     public function render(): mixed
     {
-        $homes = Home::with('images')->get();
+        $homes = Home::with('images')->published()->get();
         $featureImageQuotes = FeatureImage::query()->get()->keyBy('quote');
         $primaryHome = $homes->first();
         $secondaryHome = $homes->get(1);

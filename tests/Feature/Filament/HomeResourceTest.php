@@ -54,10 +54,31 @@ class HomeResourceTest extends TestCase
             ->assertCanRenderTableColumn('title')
             ->assertCanRenderTableColumn('description')
             ->assertCanRenderTableColumn('url')
+            ->assertCanRenderTableColumn('published')
+            ->assertTableFilterExists('published')
             ->assertTableColumnExists('created_at')
             ->assertTableColumnExists('updated_at')
             ->assertActionExists(TestAction::make(EditAction::class)->table($homes->first()))
             ->assertActionExists(TestAction::make(DeleteAction::class)->table($homes->first()));
+    }
+
+    public function test_home_table_can_publish_and_unpublish_sections(): void
+    {
+        $home = Home::factory()->create(['published' => false]);
+
+        Livewire::test(ListHomes::class)
+            ->assertActionVisible(TestAction::make('publish')->table($home))
+            ->assertActionHidden(TestAction::make('unpublish')->table($home))
+            ->callAction(TestAction::make('publish')->table($home));
+
+        $this->assertTrue($home->refresh()->published);
+
+        Livewire::test(ListHomes::class)
+            ->assertActionHidden(TestAction::make('publish')->table($home))
+            ->assertActionVisible(TestAction::make('unpublish')->table($home))
+            ->callAction(TestAction::make('unpublish')->table($home));
+
+        $this->assertFalse($home->refresh()->published);
     }
 
     public function test_home_resource_creates_home_section(): void

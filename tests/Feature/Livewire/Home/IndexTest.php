@@ -101,6 +101,18 @@ class IndexTest extends TestCase
     }
 
     #[Test]
+    public function it_excludes_unpublished_home_sections(): void
+    {
+        $draft = Home::factory()->create(['title' => 'Draft home section', 'published' => false]);
+        $published = Home::factory()->create(['title' => 'Published home section', 'published' => true]);
+
+        Livewire::test(Index::class)
+            ->assertViewHas('homes', fn ($homes) => $homes->contains($published) && ! $homes->contains($draft))
+            ->assertSee('Published home section')
+            ->assertDontSee('Draft home section');
+    }
+
+    #[Test]
     public function it_uses_the_related_home_image_before_the_legacy_image_column(): void
     {
         Storage::fake(Image::DISK);

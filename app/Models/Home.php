@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\AsStringable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,11 +17,20 @@ class Home extends Model
         'description',
         'url',
         'image',
+        'published',
     ];
+
+    protected $attributes = ['published' => true];
 
     protected $casts = [
         'description' => AsStringable::class,
+        'published' => 'boolean',
     ];
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('published', true);
+    }
 
     public function images(): MorphMany
     {

@@ -7,6 +7,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 
 class HomeForm
@@ -29,6 +30,10 @@ class HomeForm
                     ->url()
                     ->maxLength(255)
                     ->columnSpanFull(),
+                Toggle::make('published')
+                    ->label(__('Published'))
+                    ->default(true)
+                    ->required(),
                 Repeater::make('images')
                     ->label(__('Image'))
                     ->relationship()

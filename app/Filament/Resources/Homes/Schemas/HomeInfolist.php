@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Homes\Schemas;
 
+use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
 
@@ -11,6 +12,7 @@ class HomeInfolist
     {
         return $schema
             ->components([
+                IconEntry::make('published')->label(__('Published'))->boolean(),
                 TextEntry::make('title')
                     ->label(__('Title')),
                 TextEntry::make('description')
