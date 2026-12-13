@@ -340,7 +340,7 @@
         <div class="mx-auto max-w-6xl">
             <div class="text-center">
                 <h2 class="text-4xl font-light text-gray-900 dark:text-white">{{ __('Contact') }}</h2>
-                <p class="mt-4 text-gray-600 dark:text-gray-300">{{ __('Send a message or arrange an appointment') }}</p>
+                <p class="mt-4 text-gray-600 dark:text-gray-300"><a href="{{ route('contact') }}" class="underline hover:text-[#00aaba]">{{ __('Send a message or arrange an appointment') }}</a></p>
             </div>
 
             <div class="mt-12 grid gap-10 md:grid-cols-3">

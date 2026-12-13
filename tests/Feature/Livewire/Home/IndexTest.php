@@ -38,6 +38,14 @@ class IndexTest extends TestCase
     }
 
     #[Test]
+    public function contact_invitation_links_to_the_contact_page(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSeeInOrder(['href="'.route('contact').'" class="underline', 'Send a message or arrange an appointment'], false);
+    }
+
+    #[Test]
     public function visitor_layout_includes_google_analytics_when_configured(): void
     {
         config()->set('services.google_analytics.measurement_id', 'G-P7R3SW97HJ');
