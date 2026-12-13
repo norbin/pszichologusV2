@@ -15,17 +15,21 @@ class SitemapService
         $sitemap = Sitemap::create();
 
         foreach ([Page::class, Article::class, Program::class] as $model) {
-            $sitemap->add(
-                $model::query()
-                    ->where('published', true)
-                    ->latest()
-                    ->cursor(),
-            );
+            foreach ($model::query()->where('published', true)->latest()->cursor() as $record) {
+                $tag = $record->toSitemapTag();
+
+                if ($tag->lastModificationDate?->isFuture()) {
+                    $tag->lastModificationDate = null;
+                }
+
+                $sitemap->add($tag);
+            }
         }
 
-        $sitemap
-            ->add(Url::create(route('home')))
-            ->add(Url::create(route('contact')))
-            ->writeToDisk('public', 'sitemap.xml', public: true);
+        foreach (['home', 'contact', 'articles', 'programs.index', 'reviews', 'terms-and-conditions'] as $route) {
+            $sitemap->add(Url::create(route($route)));
+        }
+
+        $sitemap->writeToDisk('public', 'sitemap.xml', public: true);
     }
 }
